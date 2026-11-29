@@ -59,12 +59,12 @@ Bu dosyadaki görevleri GitHub reponuzda **Projects -> New Project -> Board (Kan
 - [x] Sipariş onay e-postasını kuyruğa (Queue) atma
 - [x] Siparişlerim ve Sipariş Detay sayfaları
 
-### Sütun 7: Hafta 7 (Sipariş Yönetimi, Kargo, İade ve Yorumlar) [IN PROGRESS]
-- [ ] Alt sipariş durum makinesi (Enum: Onay bekliyor -> Hazırlanıyor -> Kargoda -> Teslim)
-- [ ] Satıcı panelinde kargo firması ve takip numarası girişi
-- [ ] Müşteri için sipariş bildirimleri (Laravel Notifications)
-- [ ] 14 günlük iade talep sistemi
-- [ ] Yalnızca teslim edilen ürünü alan müşterilerin puan ve yorum yazabilmesi
+### Sütun 7: Hafta 7 (Sipariş Yönetimi, Kargo, İade ve Yorumlar) [DONE]
+- [x] Alt sipariş durum makinesi (Enum: Onay bekliyor -> Hazırlanıyor -> Kargoda -> Teslim)
+- [x] Satıcı panelinde kargo firması ve takip numarası girişi
+- [x] Müşteri için sipariş bildirimleri (Laravel Notifications)
+- [x] 14 günlük iade talep sistemi
+- [x] Yalnızca teslim edilen ürünü alan müşterilerin puan ve yorum yazabilmesi
 
 ### Sütun 8: Hafta 8 (Filament Admin Paneli ve Raporlar)
 - [ ] Filament admin paneli kurulumu ve kaynakların (Resources) tanımlanması

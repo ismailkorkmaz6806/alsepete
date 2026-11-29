@@ -17,7 +17,22 @@
             </div>
 
             <div class="flex items-center gap-3">
-                <a href="{{ route('seller.products.index') }}" class="inline-flex items-center gap-2 px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-sm transition-all">
+                <a href="{{ route('seller.orders.index') }}" class="inline-flex items-center gap-2 px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-sm transition-all">
+                    <i class="fa-solid fa-boxes-packing"></i>
+                    <span>{{ __('Sipariş & Kargo') }}</span>
+                    @if(Auth::user()->seller && Auth::user()->seller->subOrders()->where('status', 'onay_bekliyor')->count() > 0)
+                        <span class="bg-amber-400 text-amber-950 text-[10px] px-1.5 py-0.2 rounded-full font-black">
+                            {{ Auth::user()->seller->subOrders()->where('status', 'onay_bekliyor')->count() }}
+                        </span>
+                    @endif
+                </a>
+
+                <a href="{{ route('seller.returns.index') }}" class="inline-flex items-center gap-2 px-3.5 py-2 bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs rounded-xl shadow-sm transition-all">
+                    <i class="fa-solid fa-rotate-left"></i>
+                    <span>{{ __('İade Talepleri') }}</span>
+                </a>
+
+                <a href="{{ route('seller.products.index') }}" class="inline-flex items-center gap-2 px-3.5 py-2 bg-white border border-slate-200 text-slate-700 hover:text-indigo-600 font-bold text-xs rounded-xl shadow-xs transition-all">
                     <i class="fa-solid fa-boxes-stacked"></i>
                     <span>{{ __('Ürün Yönetimi') }}</span>
                 </a>

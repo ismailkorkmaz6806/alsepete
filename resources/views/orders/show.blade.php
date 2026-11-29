@@ -105,16 +105,72 @@
                             <!-- Ürün Kalemleri -->
                             <div class="p-5 divide-y divide-slate-100">
                                 @foreach($subOrder->items as $item)
-                                    <div class="py-3 first:pt-0 last:pb-0 flex items-center justify-between text-xs">
-                                        <div class="space-y-0.5">
-                                            <h4 class="font-bold text-slate-900">{{ $item->product_name }}</h4>
-                                            <p class="text-[11px] text-slate-400">
-                                                {{ __('Birim Fiyat:') }} {{ number_format($item->price, 2, ',', '.') }} TL × {{ $item->quantity }} {{ __('adet') }}
-                                            </p>
+                                    <div class="py-4 first:pt-0 last:pb-0 space-y-2">
+                                        <div class="flex items-center justify-between text-xs">
+                                            <div class="space-y-0.5">
+                                                <h4 class="font-bold text-slate-900">{{ $item->product_name }}</h4>
+                                                <p class="text-[11px] text-slate-400">
+                                                    {{ __('Birim Fiyat:') }} {{ number_format($item->price, 2, ',', '.') }} TL × {{ $item->quantity }} {{ __('adet') }}
+                                                </p>
+                                            </div>
+                                            <span class="font-black text-slate-800 text-sm shrink-0">
+                                                {{ number_format($item->price * $item->quantity, 2, ',', '.') }} TL
+                                            </span>
                                         </div>
-                                        <span class="font-black text-slate-800 text-sm shrink-0">
-                                            {{ number_format($item->price * $item->quantity, 2, ',', '.') }} TL
-                                        </span>
+
+                                        <!-- Teslim Edildi İse Yorum ve İade Butonları -->
+                                        @if($subOrder->status === 'teslim_edildi')
+                                            @php
+                                                $deliveredAt = $subOrder->delivered_at ?? $subOrder->updated_at;
+                                                $canReturn = $deliveredAt && !$deliveredAt->copy()->addDays(14)->isPast();
+                                            @endphp
+                                            <div class="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-50 text-xs">
+                                                <!-- Yorum Durumu / Butonu -->
+                                                <div>
+                                                    @if($item->review)
+                                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-50 text-amber-800 text-xs font-bold border border-amber-200/60">
+                                                            <i class="fa-solid fa-star text-amber-500"></i>
+                                                            <span>{{ __('Puanınız:') }} {{ $item->review->rating }}/5</span>
+                                                        </span>
+                                                    @else
+                                                        <a href="{{ route('reviews.create', $item->id) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-black rounded-xl shadow-xs transition-all">
+                                                            <i class="fa-solid fa-star"></i> {{ __('Ürünü Değerlendir') }}
+                                                        </a>
+                                                    @endif
+                                                </div>
+
+                                                <!-- İade Durumu / Butonu -->
+                                                <div>
+                                                    @if($item->returnRequest)
+                                                        @php
+                                                            $returnBadge = match($item->returnRequest->status) {
+                                                                'beklemede' => 'bg-purple-100 text-purple-800 border-purple-200',
+                                                                'onaylandi' => 'bg-emerald-100 text-emerald-800 border-emerald-200',
+                                                                'reddedildi' => 'bg-rose-100 text-rose-800 border-rose-200',
+                                                                default => 'bg-slate-100 text-slate-700',
+                                                            };
+                                                            $returnText = match($item->returnRequest->status) {
+                                                                'beklemede' => 'İade İncelemede',
+                                                                'onaylandi' => 'İade Onaylandı',
+                                                                'reddedildi' => 'İade Reddedildi',
+                                                                default => $item->returnRequest->status,
+                                                            };
+                                                        @endphp
+                                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold border {{ $returnBadge }}">
+                                                            <i class="fa-solid fa-rotate-left"></i> {{ $returnText }}
+                                                        </span>
+                                                    @elseif($canReturn)
+                                                        <a href="{{ route('returns.create', $item->id) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition-colors">
+                                                            <i class="fa-solid fa-rotate-left"></i> {{ __('14 Günlük İade Talebi') }}
+                                                        </a>
+                                                    @else
+                                                        <span class="text-[11px] text-slate-400 font-medium italic">
+                                                            {{ __('14 günlük iade süresi dolmuştur') }}
+                                                        </span>
+                                                    @endif
+                                                </div>
+                                            </div>
+                                        @endif
                                     </div>
                                 @endforeach
                             </div>

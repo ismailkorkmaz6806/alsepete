@@ -32,9 +32,13 @@
                 <i class="fa-solid fa-align-left text-xs"></i>
                 <span>{{ __('Ürün Açıklaması & Özellikleri') }}</span>
             </a>
+            <a href="#yorumlar" class="px-4 py-2 text-slate-500 hover:text-indigo-600 transition-colors flex items-center gap-2 shrink-0">
+                <i class="fa-solid fa-star text-xs text-amber-500"></i>
+                <span>{{ __('Değerlendirmeler') }} ({{ $product->reviews_count }})</span>
+            </a>
             <a href="#soru-cevap" class="px-4 py-2 text-slate-500 hover:text-indigo-600 transition-colors flex items-center gap-2 shrink-0">
                 <i class="fa-solid fa-comments text-xs text-indigo-500"></i>
-                <span>{{ __('Satıcıya Soru Sor & Cevaplar') }} ({{ $product->questions()->where('is_approved', true)->count() }})</span>
+                <span>{{ __('Satıcıya Soru Sor') }} ({{ $product->questions()->where('is_approved', true)->count() }})</span>
             </a>
             @if(isset($relatedProducts) && $relatedProducts->count() > 0)
                 <a href="#oneriler" class="px-4 py-2 text-slate-500 hover:text-indigo-600 transition-colors flex items-center gap-2 shrink-0">
@@ -71,6 +75,78 @@
                     </div>
                 </div>
             </div>
+        </div>
+
+        <!-- Hafta 7: Doğrulanmış Müşteri Değerlendirmeleri ve Puanlar -->
+        <div id="yorumlar" class="scroll-mt-28 bg-white rounded-3xl border border-slate-200/80 shadow-xs p-6 lg:p-10 space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-5">
+                <div>
+                    <h3 class="text-lg font-black text-slate-900 tracking-tight flex items-center gap-2">
+                        <i class="fa-solid fa-star text-amber-500"></i>
+                        {{ __('Müşteri Değerlendirmeleri') }}
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-1">
+                        {{ __('Yalnızca ürünü satın alıp teslim almış doğrulanmış alıcılar puan ve yorum yapabilir.') }}
+                    </p>
+                </div>
+
+                <!-- Ortalama Puan Rozeti -->
+                <div class="flex items-center gap-3 bg-slate-50 px-4 py-2.5 rounded-2xl border border-slate-100 self-start sm:self-auto">
+                    <span class="text-2xl font-black text-slate-900">{{ $product->average_rating > 0 ? $product->average_rating : '-' }}</span>
+                    <div>
+                        <div class="flex text-amber-400 text-xs">
+                            @for($i = 1; $i <= 5; $i++)
+                                <i class="fa-{{ $i <= round($product->average_rating) ? 'solid' : 'regular' }} fa-star"></i>
+                            @endfor
+                        </div>
+                        <span class="text-[10px] text-slate-400 font-bold block mt-0.5">
+                            {{ $product->reviews_count }} {{ __('Değerlendirme') }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Yorumlar Listesi -->
+            @php $reviews = $product->approvedReviews; @endphp
+            @if($reviews->isEmpty())
+                <div class="text-center py-8">
+                    <div class="w-12 h-12 bg-amber-50 text-amber-500 rounded-2xl flex items-center justify-center mx-auto mb-3 text-lg">
+                        <i class="fa-regular fa-star"></i>
+                    </div>
+                    <h4 class="text-xs font-black text-slate-900">{{ __('Henüz Değerlendirme Yapılmamış') }}</h4>
+                    <p class="text-xs text-slate-400 mt-1 max-w-sm mx-auto">
+                        {{ __('Bu ürünü satın alan müşteriler teslimat sonrasında ilk yorumu yazabilir.') }}
+                    </p>
+                </div>
+            @else
+                <div class="divide-y divide-slate-100 space-y-4">
+                    @foreach($reviews as $review)
+                        <div class="pt-4 first:pt-0 space-y-2">
+                            <div class="flex items-center justify-between text-xs">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="font-black text-slate-900">{{ $review->user->name }}</span>
+                                    <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/60">
+                                        <i class="fa-solid fa-circle-check text-[9px]"></i> {{ __('Doğrulanmış Alıcı') }}
+                                    </span>
+                                </div>
+                                <span class="text-[10px] text-slate-400">{{ $review->created_at->translatedFormat('d F Y') }}</span>
+                            </div>
+
+                            <div class="flex text-amber-400 text-xs">
+                                @for($i = 1; $i <= 5; $i++)
+                                    <i class="fa-{{ $i <= $review->rating ? 'solid' : 'regular' }} fa-star"></i>
+                                @endfor
+                            </div>
+
+                            @if($review->comment)
+                                <p class="text-xs text-slate-600 leading-relaxed font-normal">
+                                    {{ $review->comment }}
+                                </p>
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
+            @endif
         </div>
 
         <!-- Bonus Görev 2: Satıcıya Soru Sor & Cevap Sistemi (+2 Puan) -->
