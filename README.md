@@ -171,8 +171,10 @@ Veritabanı seed edildiğinde kullanıma hazır gelen hesaplar:
 | Rol | E-Posta | Şifre | Erişim Alanı |
 |---|---|---|---|
 | **Admin** | `admin@alsepete.com` | `password` | `/admin`, `/admin/categories` ve `/admin/saticilar` |
-| **Onaylı Satıcı** | `satici1@alsepete.com` | `password` | `/satici`, `/satici/urunler` ve `/satici/sorular` |
-| **Müşteri** | `musteri1@alsepete.com` | `password` | Ana sayfa, `/satici-ol` başvuru ve profil |
+| **Onaylı Satıcı 1** | `satici1@alsepete.com` | `password` | `/satici`, `/satici/urunler` ve `/satici/sorular` |
+| **Onaylı Satıcı 2** | `satici2@alsepete.com` | `password` | `/satici`, `/satici/urunler` (Çok satıcılı testler için) |
+| **Müşteri 1** | `musteri1@alsepete.com` | `password` | Ana sayfa, `/sepet`, `/checkout`, `/hesabim/siparisler` |
+| **Müşteri 2** | `musteri2@alsepete.com` | `password` | İkinci müşteri (403 yetki ve eşzamanlı stok testi için) |
 
 ---
 
