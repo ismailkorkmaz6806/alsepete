@@ -94,6 +94,21 @@ class Product extends Model implements HasMedia
         return $this->hasMany(Review::class);
     }
 
+    public function approvedReviews()
+    {
+        return $this->hasMany(Review::class)->where('is_approved', true)->with('user')->latest();
+    }
+
+    public function getAverageRatingAttribute(): float
+    {
+        return (float) round($this->reviews()->where('is_approved', true)->avg('rating') ?: 0, 1);
+    }
+
+    public function getReviewsCountAttribute(): int
+    {
+        return (int) $this->reviews()->where('is_approved', true)->count();
+    }
+
     public function questions()
     {
         return $this->hasMany(ProductQuestion::class);

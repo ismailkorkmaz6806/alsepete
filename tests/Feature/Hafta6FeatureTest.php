@@ -435,4 +435,45 @@ class Hafta6FeatureTest extends TestCase
             ->assertSee('ORD-TEST-002')
             ->assertSee('Alsancak Kordon');
     }
+
+    /**
+     * Sipariş numarası ile arama ve filtreleme çalışır.
+     */
+    public function test_siparis_no_ile_sorgulama_ve_filtreleme_calisir(): void
+    {
+        $order1 = Order::create([
+            'user_id' => $this->customer->id,
+            'order_number' => 'ORD-SEARCH-AAA',
+            'address' => ['title' => 'Ev', 'city' => 'İzmir', 'district' => 'Konak', 'full_address' => 'Alsancak'],
+            'subtotal' => 100.00,
+            'discount' => 0.00,
+            'shipping' => 0.00,
+            'total' => 100.00,
+            'payment_status' => 'odendi',
+        ]);
+
+        $order2 = Order::create([
+            'user_id' => $this->customer->id,
+            'order_number' => 'ORD-SEARCH-BBB',
+            'address' => ['title' => 'İş', 'city' => 'Ankara', 'district' => 'Çankaya', 'full_address' => 'Kızılay'],
+            'subtotal' => 300.00,
+            'discount' => 0.00,
+            'shipping' => 0.00,
+            'total' => 300.00,
+            'payment_status' => 'odendi',
+        ]);
+
+        // Arama yapıldığında sadece eşleşen sipariş listelenir
+        $this->actingAs($this->customer)
+            ->get(route('orders.index', ['search' => 'SEARCH-AAA']))
+            ->assertStatus(200)
+            ->assertSee('ORD-SEARCH-AAA')
+            ->assertDontSee('ORD-SEARCH-BBB');
+
+        // Eşleşmeyen arama için bulunamadı mesajı gösterilir
+        $this->actingAs($this->customer)
+            ->get(route('orders.index', ['search' => 'ORD-YOK']))
+            ->assertStatus(200)
+            ->assertSee('Sipariş Bulunamadı');
+    }
 }

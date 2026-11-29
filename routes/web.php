@@ -3,12 +3,17 @@
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\SellerManagementController;
 use App\Http\Controllers\CategoryShowController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductShowController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReturnController;
+use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\SearchController;
+use App\Http\Controllers\Seller\OrderController as SellerOrderController;
 use App\Http\Controllers\Seller\ProductController;
 use App\Http\Controllers\Seller\QuestionController as SellerQuestionController;
+use App\Http\Controllers\Seller\ReturnController as SellerReturnController;
 use App\Http\Controllers\SellerApplicationController;
 use App\Http\Controllers\StoreShowController;
 use App\Livewire\AddressManager;
@@ -57,6 +62,21 @@ Route::middleware('auth')->group(function () {
     Route::get('/hesabim/adresler', AddressManager::class)->name('addresses.index');
     Route::get('/hesabim/siparisler', [OrderController::class, 'index'])->name('orders.index');
     Route::get('/hesabim/siparisler/{order_number}', [OrderController::class, 'show'])->name('orders.show');
+    Route::get('/siparisler', [OrderController::class, 'index']);
+    Route::get('/siparisler/{order_number}', [OrderController::class, 'show']);
+
+    // Hafta 7: Bildirimler
+    Route::get('/bildirimler', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/bildirimler/hepsini-oku', [NotificationController::class, 'markAllAsRead'])->name('notifications.readAll');
+    Route::get('/bildirimler/{id}', [NotificationController::class, 'show'])->name('notifications.show');
+
+    // Hafta 7: 14 Günlük İade Talebi
+    Route::get('/siparisler/iade/{orderItem}', [ReturnController::class, 'create'])->name('returns.create');
+    Route::post('/siparisler/iade/{orderItem}', [ReturnController::class, 'store'])->name('returns.store');
+
+    // Hafta 7: Doğrulanmış Alıcı Yorumu
+    Route::get('/siparisler/degerlendir/{orderItem}', [ReviewController::class, 'create'])->name('reviews.create');
+    Route::post('/siparisler/degerlendir/{orderItem}', [ReviewController::class, 'store'])->name('reviews.store');
 });
 
 // Satıcı Ol Başvuru Rotaları
@@ -117,6 +137,15 @@ Route::middleware(['auth', 'seller.approved'])->prefix('satici')->name('seller.'
     // Bonus 2: Satıcı Soru & Cevap Yönetimi
     Route::get('/sorular', [SellerQuestionController::class, 'index'])->name('questions.index');
     Route::put('/sorular/{question}', [SellerQuestionController::class, 'update'])->name('questions.update');
+
+    // Hafta 7: Satıcı Sipariş & Kargo Yönetimi
+    Route::get('/siparisler', [SellerOrderController::class, 'index'])->name('orders.index');
+    Route::get('/siparisler/{subOrder}', [SellerOrderController::class, 'show'])->name('orders.show');
+    Route::patch('/siparisler/{subOrder}/durum', [SellerOrderController::class, 'updateStatus'])->name('orders.status');
+
+    // Hafta 7: Satıcı İade Talebi Yönetimi
+    Route::get('/iadeler', [SellerReturnController::class, 'index'])->name('returns.index');
+    Route::patch('/iadeler/{return}', [SellerReturnController::class, 'update'])->name('returns.update');
 });
 
 Route::middleware('auth')->group(function () {
