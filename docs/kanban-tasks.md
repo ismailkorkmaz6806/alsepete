@@ -51,15 +51,15 @@ Bu dosyadaki görevleri GitHub reponuzda **Projects -> New Project -> Board (Kan
 - [x] İl/ilçe seçimli adres defteri yönetimi
 - [x] Kupon doğrulama ve indirim hesaplama motoru (En az 5 birim test)
 
-### Sütun 6: Hafta 6 (Ödeme ve Sipariş Oluşturma) - [ARA DEMO 2] [IN PROGRESS]
-- [ ] Checkout sayfası ve mesafeli satış sözleşmesi
-- [ ] iyzico sandbox ödeme entegrasyonu ve 3D secure dönüşü
-- [ ] DB Transaction: 1 ana sipariş (orders) ve satıcı başına alt sipariş (sub_orders)
-- [ ] lockForUpdate() ile eşzamanlı stok düşümü (race condition koruması)
-- [ ] Sipariş onay e-postasını kuyruğa (Queue) atma
-- [ ] Siparişlerim ve Sipariş Detay sayfaları
+### Sütun 6: Hafta 6 (Ödeme ve Sipariş Oluşturma) - [ARA DEMO 2] [DONE]
+- [x] Checkout sayfası ve mesafeli satış sözleşmesi
+- [x] iyzico sandbox ödeme entegrasyonu ve 3D secure dönüşü
+- [x] DB Transaction: 1 ana sipariş (orders) ve satıcı başına alt sipariş (sub_orders)
+- [x] lockForUpdate() ile eşzamanlı stok düşümü (race condition koruması)
+- [x] Sipariş onay e-postasını kuyruğa (Queue) atma
+- [x] Siparişlerim ve Sipariş Detay sayfaları
 
-### Sütun 7: Hafta 7 (Sipariş Yönetimi, Kargo, İade ve Yorumlar)
+### Sütun 7: Hafta 7 (Sipariş Yönetimi, Kargo, İade ve Yorumlar) [IN PROGRESS]
 - [ ] Alt sipariş durum makinesi (Enum: Onay bekliyor -> Hazırlanıyor -> Kargoda -> Teslim)
 - [ ] Satıcı panelinde kargo firması ve takip numarası girişi
 - [ ] Müşteri için sipariş bildirimleri (Laravel Notifications)

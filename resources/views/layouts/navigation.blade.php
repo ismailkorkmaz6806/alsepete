@@ -102,6 +102,9 @@
                             <a href="{{ route('dashboard') }}" class="flex items-center gap-2 px-4 py-2 text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 transition-colors">
                                 <i class="fa-solid fa-chart-pie w-4 text-slate-400"></i> {{ __('Kontrol Paneli') }}
                             </a>
+                            <a href="{{ route('orders.index') }}" class="flex items-center gap-2 px-4 py-2 text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 transition-colors font-semibold">
+                                <i class="fa-solid fa-box-open w-4 text-indigo-500"></i> {{ __('Siparişlerim') }}
+                            </a>
                             <a href="{{ route('favorites.index') }}" class="flex items-center gap-2 px-4 py-2 text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 transition-colors">
                                 <i class="fa-solid fa-heart w-4 text-slate-400"></i> {{ __('Favori Ürünlerim') }}
                             </a>

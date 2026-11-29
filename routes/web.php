@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\SellerManagementController;
 use App\Http\Controllers\CategoryShowController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductShowController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SearchController;
@@ -12,6 +13,7 @@ use App\Http\Controllers\SellerApplicationController;
 use App\Http\Controllers\StoreShowController;
 use App\Livewire\AddressManager;
 use App\Livewire\CartPage;
+use App\Livewire\CheckoutPage;
 use App\Livewire\FavoritesPage;
 use App\Models\Banner;
 use App\Models\Category;
@@ -46,15 +48,15 @@ Route::get('/kategori/{slug}', [CategoryShowController::class, 'show'])->name('c
 Route::get('/arama', [SearchController::class, 'index'])->name('search');
 Route::get('/magaza/{slug}', [StoreShowController::class, 'show'])->name('stores.show');
 
-// Hafta 5: Sepet, Favoriler ve Adres Defteri
+// Hafta 5 & 6: Sepet, Checkout, Favoriler, Adres Defteri ve Siparişler
 Route::get('/sepet', CartPage::class)->name('cart.index');
-Route::get('/checkout', function () {
-    return redirect()->route('cart.index')->with('couponMessage', 'Ödeme ve sipariş oluşturma adımı Hafta 6 teslimatında açılacaktır.');
-})->name('checkout');
 
 Route::middleware('auth')->group(function () {
+    Route::get('/checkout', CheckoutPage::class)->name('checkout');
     Route::get('/favorilerim', FavoritesPage::class)->name('favorites.index');
     Route::get('/hesabim/adresler', AddressManager::class)->name('addresses.index');
+    Route::get('/hesabim/siparisler', [OrderController::class, 'index'])->name('orders.index');
+    Route::get('/hesabim/siparisler/{order_number}', [OrderController::class, 'show'])->name('orders.show');
 });
 
 // Satıcı Ol Başvuru Rotaları
