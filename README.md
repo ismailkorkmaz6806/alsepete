@@ -5,10 +5,10 @@ Amazon ve Hepsiburada iş modeline dayalı; modern, yüksek performanslı ve tam
 [![Laravel Version](https://img.shields.io/badge/Laravel-11%20%2F%2012-red?logo=laravel)](https://laravel.com)
 [![PHP Version](https://img.shields.io/badge/PHP-8.2%20%2F%208.3-blue?logo=php)](https://php.net)
 [![Livewire 3](https://img.shields.io/badge/Livewire-3.x-fb70a9?logo=livewire)](https://livewire.laravel.com)
-[![Tests](https://img.shields.io/badge/Tests-109%20Passing%20(357%20Assertions)-brightgreen?logo=pest)](https://pestphp.com)
+[![Tests](https://img.shields.io/badge/Tests-116%20Passing%20(412%20Assertions)-brightgreen?logo=pest)](https://pestphp.com)
 [![Code Style](https://img.shields.io/badge/Code%20Style-PSR--12%20(Pint)-success)](https://laravel.com/docs/pint)
 [![AI Engine](https://img.shields.io/badge/AI-Google%20Gemini%203.5-orange?logo=google)](https://ai.google.dev)
-[![Release](https://img.shields.io/badge/Release-v0.6%20(Hafta%206%20--%20Ara%20Demo%202%3A%20%C3%96deme%20ve%20Sipari%C5%9F)-indigo)](https://github.com/ismailkorkmaz6806/alsepete)
+[![Release](https://img.shields.io/badge/Release-v0.7%20(Hafta%207%3A%20Sipari%C5%9F%20Y%C3%B6netimi%2C%20Kargo%2C%20%C4%B0ade%20ve%20Yorumlar)-indigo)](https://github.com/ismailkorkmaz6806/alsepete)
 
 ---
 
@@ -21,6 +21,39 @@ Amazon ve Hepsiburada iş modeline dayalı; modern, yüksek performanslı ve tam
   1. **Hassas Para:** Fiyatlar `decimal(10,2)` olarak saklanır (asla float kullanılmaz).
   2. **Snapshot Güvenliği:** Sipariş anındaki ürün adı, fiyat ve teslimat adresi sipariş tablolarına kopyalanır (`snapshot`).
   3. **Stok Güvenliği:** Stok `product_variants` tablosundadır ve `DB::transaction` + `lockForUpdate()` ile yarış koşullarına (race condition) karşı korunur.
+
+---
+
+## 🌟 Hafta 7 (v0.7) Teslim Edilen Modüller & Kabul Kriterleri
+
+Hafta 7 şartnamesi ve Kanban yol haritasında yer alan **Sipariş Yönetimi, Kargo Takibi, İade Sistemi ve Doğrulanmış Yorumlar** eksiksiz tamamlanmıştır:
+
+### 1. Alt Sipariş Durum Makinesi & Satıcı Paneli (`Seller\OrderController`)
+- **Durum Geçişleri:** `onay_bekliyor` ➔ `hazirlaniyor` ➔ `kargoya_verildi` ➔ `teslim_edildi` (veya `iptal`).
+- **Satıcı Sipariş Yönetimi (`/satici/siparisler`):** Satıcılar kendi siparişlerini Tümü, Onay Bekliyor, Hazırlanıyor, Kargoda, Teslim Edildi ve İptal sekmeleriyle filtreleyebilir veya sipariş no ile arayabilir.
+- **Satıcı Sipariş Detayı (`/satici/siparisler/{subOrder}`):** Müşteri adres snapshot'ı, ürün kalemleri, kategori komisyon kesintisi ve net mağaza hakedişi dökümü.
+- **Yetkilendirme Politikası (`SubOrderPolicy`):** Satıcı A, Satıcı B'nin alt siparişini görüntüleyemez veya durumunu güncelleyemez (`403 Forbidden`).
+
+### 2. Kargo Firması ve Takip Numarası Girişi
+- **Kargo Giriş Zorunluluğu:** Alt sipariş durumu `"kargoya_verildi"` yapılırken `cargo_company` (Yurtiçi, Aras, MNG, Sürat vb.) ve `tracking_number` girilmesi zorunlu kılınmıştır.
+- **Otomatik Teslim Tarihi Damgası:** Sipariş durumu `"teslim_edildi"` olduğunda veritabanında `delivered_at` kolonu otomatik atanır.
+- **Müşteri Kargo Takibi:** `/siparisler/{order}` ekranında ve sipariş dökümünde kargo takip bilgileri anlık gösterilir.
+
+### 3. Müşteri Sipariş Bildirimleri (Laravel Notifications)
+- **Veritabanı Bildirimleri (`SubOrderStatusNotification`):** Alt sipariş durumu her değiştiğinde müşteriye anlık bildirim düşer.
+- **Navbar Bildirim Zili:** Giriş yapan müşteriler için canlı kırmızı rozetli okunmamış bildirim sayacı.
+- **Bildirimler Sayfası (`/bildirimler`):** Bildirim listesi, tek tıkla sipariş detayına gitme ve "Tümünü Okundu Say" aksiyonu.
+
+### 4. 14 Günlük Yasal İade Talep Sistemi (`ReturnController` & `OrderReturnPolicy`)
+- **Yasal Cayma Hakkı Kuralı:** İade talebi yalnızca durumu `"teslim_edildi"` olan ve teslimat üzerinden **14 gün geçmemiş** sipariş kalemleri için açılabilir.
+- **Müşteri İade Ekranı (`/siparisler/iade/{orderItem}`):** İade gerekçesi seçimi, açıklama metni ve iade tutarı önizlemesi.
+- **Satıcı İade Yönetimi (`/satici/iadeler`):** Satıcı gelen iade taleplerini tek tıkla onaylayabilir (`onaylandi`) veya reddedebilir (`reddedildi`). Onaylandığında sipariş durumu `"iade"`ye çekilir.
+
+### 5. Doğrulanmış Alıcı Yorum & Puanlama Sistemi (`ReviewController` & `ReviewPolicy`)
+- **Doğrulanmış Alıcı Kuralı:** Bir ürüne yalnızca o ürünü satın almış VE teslim almış (`teslim_edildi`) müşteriler yorum ve 1-5 yıldız puan verebilir.
+- Satın almayan veya siparişi henüz teslim edilmemiş müşteriler yorum yapamaz (`403 Forbidden`).
+- Her sipariş kalemine en fazla 1 adet yorum yapılabilir (mükerrer yorum engeli).
+- **Ürün Detayında Gösterim (`/urun/{slug}`):** Ortalama puan (ör. 4.8 / 5), "Doğrulanmış Alıcı" rozetli yorumlar ve yıldız dökümü.
 
 ---
 
