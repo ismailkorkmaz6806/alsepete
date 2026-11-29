@@ -99,6 +99,11 @@ class LocationService
         return array_keys(self::getCitiesWithDistricts());
     }
 
+    public function getProvinces(): array
+    {
+        return self::getCities();
+    }
+
     public static function getDistricts(string $city): array
     {
         $all = self::getCitiesWithDistricts();

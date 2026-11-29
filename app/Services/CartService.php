@@ -299,6 +299,23 @@ class CartService
     }
 
     /**
+     * Sepetin tüm gruplarını, toplamlarını ve ürün adedini döner.
+     */
+    public function getCartData(?Cart $cart = null): array
+    {
+        $cart = $cart ?? $this->current();
+        $groups = $this->groupedBySeller($cart);
+        $totals = $this->calculateTotals($cart);
+        $count = $this->itemCount($cart);
+
+        return [
+            'groups' => $groups,
+            'totals' => $totals,
+            'count' => $count,
+        ];
+    }
+
+    /**
      * Misafir kullanıcının sepetini oturum açınca kullanıcı sepetine aktarır/birleştirir.
      * Hafta 5 Şartnamesi: misafir sepeti session'da, giriş yapınca kullanıcı sepetine birleşir.
      */

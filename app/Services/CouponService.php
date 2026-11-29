@@ -137,4 +137,17 @@ class CouponService
     {
         Session::forget(self::SESSION_KEY);
     }
+
+    /**
+     * Kuponu kullanılmış olarak işaretler (used_count artırır) ve oturumdan temizler.
+     */
+    public function markAsUsed(string $code): void
+    {
+        $coupon = $this->find($code);
+        if ($coupon) {
+            $coupon->increment('used_count');
+        }
+
+        $this->removeAppliedCoupon();
+    }
 }

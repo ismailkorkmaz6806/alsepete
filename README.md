@@ -5,10 +5,10 @@ Amazon ve Hepsiburada iş modeline dayalı; modern, yüksek performanslı ve tam
 [![Laravel Version](https://img.shields.io/badge/Laravel-11%20%2F%2012-red?logo=laravel)](https://laravel.com)
 [![PHP Version](https://img.shields.io/badge/PHP-8.2%20%2F%208.3-blue?logo=php)](https://php.net)
 [![Livewire 3](https://img.shields.io/badge/Livewire-3.x-fb70a9?logo=livewire)](https://livewire.laravel.com)
-[![Tests](https://img.shields.io/badge/Tests-102%20Passing%20(318%20Assertions)-brightgreen?logo=pest)](https://pestphp.com)
+[![Tests](https://img.shields.io/badge/Tests-109%20Passing%20(357%20Assertions)-brightgreen?logo=pest)](https://pestphp.com)
 [![Code Style](https://img.shields.io/badge/Code%20Style-PSR--12%20(Pint)-success)](https://laravel.com/docs/pint)
 [![AI Engine](https://img.shields.io/badge/AI-Google%20Gemini%203.5-orange?logo=google)](https://ai.google.dev)
-[![Release](https://img.shields.io/badge/Release-v0.5%20(Hafta%205%20--%20Sepet%2C%20Favoriler%2C%20Adres%20ve%20Kupon)-indigo)](https://github.com/ismailkorkmaz6806/alsepete)
+[![Release](https://img.shields.io/badge/Release-v0.6%20(Hafta%206%20--%20Ara%20Demo%202%3A%20%C3%96deme%20ve%20Sipari%C5%9F)-indigo)](https://github.com/ismailkorkmaz6806/alsepete)
 
 ---
 
@@ -21,6 +21,47 @@ Amazon ve Hepsiburada iş modeline dayalı; modern, yüksek performanslı ve tam
   1. **Hassas Para:** Fiyatlar `decimal(10,2)` olarak saklanır (asla float kullanılmaz).
   2. **Snapshot Güvenliği:** Sipariş anındaki ürün adı, fiyat ve teslimat adresi sipariş tablolarına kopyalanır (`snapshot`).
   3. **Stok Güvenliği:** Stok `product_variants` tablosundadır ve `DB::transaction` + `lockForUpdate()` ile yarış koşullarına (race condition) karşı korunur.
+
+---
+
+## 🌟 Hafta 6 (v0.6 - Ara Demo 2) Teslim Edilen Modüller & Kabul Kriterleri
+
+Hafta 6 şartnamesi ve Kanban yol haritasında yer alan projenin en kritik dönüm noktası **Ödeme ve Sipariş Oluşturma** eksiksiz tamamlanmıştır:
+
+### 1. Canlı Checkout Ekranı (`/checkout` & Livewire 3)
+- **Adres Seçimi & Hızlı Ekleme:** Müşterinin kayıtlı teslimat adresleri arasından seçim yapabilmesi veya modal üzerinden 81 il/ilçe destekli anında yeni adres oluşturabilmesi.
+- **Sipariş Özeti:** Çok satıcılı satıcı mağaza kartları, ürün adedi/fiyatları, kargo dökümü ve kupon indirimi.
+- **Mesafeli Satış Sözleşmesi:** Tıklanınca açılan modal ile Ön Bilgilendirme Formu ve Mesafeli Satış Sözleşmesi onay kutusu (zorunlu onay).
+- **iyzico Test Kartları Desteği:** Tek tıkla demo test kartlarını (Başarılı, 3D Secure, Yetersiz Bakiye) form alanlarına doldurma kolaylığı.
+
+### 2. iyzico Sandbox & 3D Secure Doğrulama Akışı (`IyzicoPaymentService`)
+- **Sandbox Entegrasyonu:** Test kartlarıyla güvenli ödeme alma, hata durumunda uygun Türkçe hata mesajları üretme.
+- **3D Secure SMS OTP Simülasyonu:** 3D Secure gerektiren kartlarda SMS onay modalı (`123456`) ile çift adımlı doğrulama.
+- **Başarısız Ödeme Güvenliği:** Kart bakiyesi yetersiz olduğunda veya işlem reddedildiğinde hiçbir kayıt değişmez, stoklar korunur ve kullanıcıya hata bildirilir.
+
+### 3. Çok Satıcılı DB Transaction & Sipariş Bölme Mimarisi (`OrderService`)
+- Tek bir atomik `DB::transaction()` içinde:
+  1. **1 Ana Sipariş (`orders`):** Benzersiz `order_number` (ORD-YYYYMMDD-XXXXXX), teslimat adresi JSON snapshot'ı, finansal toplamlar ve `payment_status` ('odendi').
+  2. **Satıcı Başına 1 Alt Sipariş (`sub_orders`):** Sepetteki her satıcı için bağımsız alt sipariş kaydı, kategori bazlı komisyon tutarı ve başlangıç durumu (`onay_bekliyor`).
+  3. **Sipariş Kalemleri (`order_items`):** Ürün adı snapshot'ı, birim fiyat snapshot'ı ve varyant ID'si.
+  4. **Kupon Kullanımı:** Kupon kullanılmışsa `used_count` 1 artırılır ve oturumdan temizlenir.
+  5. **Sepet Boşaltma:** Kullanıcının sepeti temizlenir.
+  6. **Ödeme Kaydı (`payments`):** İşlem numarası (`transaction_id`) ve tutar ile iyzico ödeme kaydı açılır.
+
+### 4. Eşzamanlı Stok Koruması (lockForUpdate & Kabul Kriteri)
+- **Zorunlu Kabul Kriteri:** *Son 1 stoklu ürünü iki kullanıcı aynı anda alamaz.*
+- Sipariş anında varyant stoğu `ProductVariant::whereIn('id', ...)->lockForUpdate()` ile satır bazında kilitlenir. Yetersiz stok varsa `InsufficientStockException` fırlatılarak tüm işlem anında geri alınır (`rollback`).
+
+### 5. Idempotency & Mükerrer Sipariş Önleme
+- Sayfa ilk açıldığında üretilen `idempotency_key` anahtarı ile çift tıklama veya istek tekrarlarında aynı sepet için iki ayrı sipariş açılması önlenir.
+
+### 6. Kuyruklu Sipariş Onay E-postası (Queue)
+- Sipariş tamamlandığında müşteriye asenkron kuyruk (`Queue`) üzerinden `OrderConfirmationMail` e-postası iletilir (`SendOrderConfirmationEmail`).
+
+### 7. Siparişlerim ve Sipariş Detay Sayfaları (`/hesabim/siparisler`)
+- **Sipariş Listesi:** Müşterinin tüm geçmiş siparişlerini, tarihini, tutarını ve satıcı bazlı alt sipariş durumlarını (Onay Bekliyor, Hazırlanıyor, vb.) listeleyen sayfa.
+- **Sipariş Detayı (`/hesabim/siparisler/{order_number}`):** Teslimat adresi snapshot'ı, her satıcının alt siparişi, kargo durumu ve ödeme detayları.
+- **OrderPolicy (403 Forbidden):** Başka bir kullanıcının sipariş numarasına manuel istek atıldığında erişim engellenir.
 
 ---
 
@@ -113,14 +154,13 @@ Hafta 4 şartnamesi ve Kanban yol haritasında yer alan **Arama, Filtreleme ve S
 
 ---
 
-## 📋 TODO & Gelecek Hafta Planı: Hafta 6 (Ödeme ve Sipariş Oluşturma) - [ARA DEMO 2] [IN PROGRESS]
+## 📋 TODO & Gelecek Hafta Planı: Hafta 7 (Sipariş Yönetimi, Kargo, İade ve Yorumlar) - [IN PROGRESS]
 
-- [ ] **Checkout Sayfası:** Adres seçimi, kargo özeti ve mesafeli satış sözleşmesi.
-- [ ] **iyzico Sandbox Ödeme Entegrasyonu:** 3D Secure akışı ve ödeme doğrulama.
-- [ ] **Sipariş Bölme (Sub-Orders):** 1 ana sipariş (`orders`) ve satıcı başına 1 alt sipariş (`sub_orders`).
-- [ ] **Eşzamanlı Stok Düşümü:** `DB::transaction` ve `lockForUpdate()` ile yarış koşulu (race condition) koruması.
-- [ ] **Sipariş Onay E-postası:** Kuyruk (`Queue`) üzerinden asenkron e-posta bildirimi.
-- [ ] **Siparişlerim ve Sipariş Detay:** Müşteri sipariş takibi ve satıcı bazlı alt sipariş detayları.
+- [ ] **Alt Sipariş Durum Makinesi:** Onay bekliyor -> Hazırlanıyor -> Kargoya verildi -> Teslim edildi durum geçişleri.
+- [ ] **Satıcı Paneli Kargo Girişi:** Satıcı panelinde kargo firması ve takip numarası girişi.
+- [ ] **Müşteri Bildirimleri:** E-posta ve site içi bildirimler (Laravel Notifications).
+- [ ] **14 Günlük İade Talep Sistemi:** Teslim edilen ürünler için iade talebi oluşturma ve satıcı onayı.
+- [ ] **Yorum ve Puan:** Yalnızca teslim edilen ürünü alan müşterilerin puan/yorum yazabilmesi ve admin onayı.
 
 ---
 
@@ -175,11 +215,14 @@ Tarayıcınızda açın: **`http://127.0.0.1:8000`**
 
 ## 🧪 Test ve Kod Kalitesi
 
-Tüm iş kuralları, yetkilendirme politikaları, arama, filtreleme, sepet, adres, favoriler ve kupon hesaplamaları **102 adet otomatik test (318 assertion)** ile güvence altındadır:
+Tüm iş kuralları, yetkilendirme politikaları, arama, filtreleme, sepet, adres, favoriler, kuponlar, çok satıcılı sipariş bölme ve ödeme akışları **109 adet otomatik test (357 assertion)** ile güvence altındadır:
 
 ```bash
-# Tüm Feature ve Unit Testlerini Çalıştırın (102 Test, 318 Assertion)
+# Tüm Feature ve Unit Testlerini Çalıştırın (109 Test, 357 Assertion)
 php artisan test
+
+# Hafta 6 Ödeme, Sipariş Bölme & Yarış Koşulu Testleri (Zorunlu Kabul Kriterleri)
+php artisan test --filter=Hafta6FeatureTest
 
 # Hafta 5 Sepet & Kupon Hesaplama Birim Testleri (8 Unit Test - Zorunlu Kabul Kriteri)
 php artisan test --filter=CartCalculationTest
@@ -190,24 +233,27 @@ php artisan test --filter=Hafta5FeatureTest
 # Hafta 4 Satıcı ProductPolicy Yetkilendirme Testi (403 Testi)
 php artisan test --filter=SellerProductAuthorizationTest
 
-# Hafta 4 Arama ve URL Parametreli Filtre Testi
-php artisan test --filter=SearchAndFilterTest
-
 # PSR-12 Standart Kontrolü (Laravel Pint)
 ./vendor/bin/pint --test
 ```
 
 ---
 
-## 📁 Hafta 1 - 5 Teslimat Belgeleri ve Çekirdek Servisler
+## 📁 Hafta 1 - 6 Teslimat Belgeleri ve Çekirdek Servisler
 - **ER Diyagramı:** `docs/er-diagram.dbml` ([dbdiagram.io](https://dbdiagram.io) uyumlu)
 - **Arayüz Tel Çerçevesi (Wireframe):** `docs/wireframe.md`
 - **10 Haftalık Kanban Planı:** `docs/kanban-tasks.md`
+- **Sipariş Motoru & Çok Satıcılı Bölme:** `app/Services/OrderService.php`
+- **iyzico Sandbox & 3D Secure Servisi:** `app/Services/IyzicoPaymentService.php`
+- **Sipariş Yetkilendirme Politikası (403):** `app/Policies/OrderPolicy.php`
+- **Sipariş Onay E-postası & Kuyruk:** `app/Mail/OrderConfirmationMail.php`, `app/Jobs/SendOrderConfirmationEmail.php`
+- **Checkout Canlı Arayüzü:** `app/Livewire/CheckoutPage.php`, `resources/views/livewire/checkout-page.blade.php`
+- **Siparişlerim ve Detay Sayfası:** `app/Http/Controllers/OrderController.php`, `resources/views/orders/`
 - **Sepet Servisi & Çok Satıcılı Kargo:** `app/Services/CartService.php`, `config/alsepete.php`
 - **Kupon Doğrulama & İndirim Motoru:** `app/Services/CouponService.php`
 - **81 İl & İlçe Servisi:** `app/Services/LocationService.php`
 - **Adres Defteri Yetkilendirmesi:** `app/Policies/AddressPolicy.php`
-- **Livewire Bileşenleri:** `CartPage.php`, `CartCounter.php`, `FavoriteButton.php`, `FavoriteCounter.php`, `FavoritesPage.php`, `AddressManager.php`
+- **Livewire Bileşenleri:** `CheckoutPage.php`, `CartPage.php`, `CartCounter.php`, `FavoriteButton.php`, `FavoriteCounter.php`, `FavoritesPage.php`, `AddressManager.php`
 - **Arama & Canlı Autocomplete:** `app/Livewire/SearchDropdown.php`, `app/Http/Controllers/SearchController.php`
 - **Satıcı Ürün Politikası:** `app/Policies/ProductPolicy.php`
 - **Taksit Servisi:** `app/Services/InstallmentService.php`
