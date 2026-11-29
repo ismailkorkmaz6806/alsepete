@@ -68,6 +68,19 @@
             <!-- Sepet İkonu (Livewire Counter ile Reaktif) -->
             <livewire:cart-counter />
 
+            @auth
+                <!-- Bildirimler Butonu -->
+                <a href="{{ route('notifications.index') }}" class="relative p-2 rounded-xl text-slate-600 hover:text-indigo-600 hover:bg-slate-100 transition-colors" title="{{ __('Bildirimlerim') }}">
+                    <i class="fa-solid fa-bell text-lg"></i>
+                    @php $unreadCount = Auth::user()->unreadNotifications->count(); @endphp
+                    @if($unreadCount > 0)
+                        <span class="absolute top-1 right-1 w-4 h-4 bg-rose-500 text-white text-[9px] font-black rounded-full flex items-center justify-center animate-pulse">
+                            {{ $unreadCount > 9 ? '9+' : $unreadCount }}
+                        </span>
+                    @endif
+                </a>
+            @endauth
+
             <!-- Hesap Menüsü (Account Dropdown) -->
             @guest
                 <div class="flex items-center space-x-1 sm:space-x-2">
@@ -105,6 +118,16 @@
                             <a href="{{ route('orders.index') }}" class="flex items-center gap-2 px-4 py-2 text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 transition-colors font-semibold">
                                 <i class="fa-solid fa-box-open w-4 text-indigo-500"></i> {{ __('Siparişlerim') }}
                             </a>
+                            <a href="{{ route('notifications.index') }}" class="flex items-center justify-between px-4 py-2 text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 transition-colors">
+                                <span class="flex items-center gap-2">
+                                    <i class="fa-solid fa-bell w-4 text-slate-400"></i> {{ __('Bildirimlerim') }}
+                                </span>
+                                @if(Auth::user()->unreadNotifications->count() > 0)
+                                    <span class="px-1.5 py-0.5 text-[9px] font-black rounded-full bg-rose-500 text-white">
+                                        {{ Auth::user()->unreadNotifications->count() }}
+                                    </span>
+                                @endif
+                            </a>
                             <a href="{{ route('favorites.index') }}" class="flex items-center gap-2 px-4 py-2 text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 transition-colors">
                                 <i class="fa-solid fa-heart w-4 text-slate-400"></i> {{ __('Favori Ürünlerim') }}
                             </a>
@@ -134,6 +157,12 @@
                             <div class="py-1 border-t border-slate-100 bg-emerald-50/50">
                                 <a href="{{ route('seller.dashboard') }}" class="flex items-center gap-2 px-4 py-2 font-bold text-emerald-700 hover:bg-emerald-100 transition-colors">
                                     <i class="fa-solid fa-store w-4 text-emerald-600"></i> {{ __('Satıcı Mağaza Paneli') }}
+                                </a>
+                                <a href="{{ route('seller.orders.index') }}" class="flex items-center gap-2 px-4 py-2 text-slate-700 hover:bg-emerald-100 hover:text-emerald-800 transition-colors pl-8">
+                                    <i class="fa-solid fa-boxes-packing w-4 text-emerald-600"></i> {{ __('Gelen Siparişler') }}
+                                </a>
+                                <a href="{{ route('seller.returns.index') }}" class="flex items-center gap-2 px-4 py-2 text-slate-700 hover:bg-emerald-100 hover:text-emerald-800 transition-colors pl-8">
+                                    <i class="fa-solid fa-rotate-left w-4 text-emerald-600"></i> {{ __('İade Talepleri') }}
                                 </a>
                             </div>
                         @endif

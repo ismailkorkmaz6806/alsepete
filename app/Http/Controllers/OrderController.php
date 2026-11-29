@@ -36,7 +36,12 @@ class OrderController extends Controller
      */
     public function show(string $orderNumber): View
     {
-        $order = Order::with(['subOrders.seller', 'subOrders.items', 'payments'])
+        $order = Order::with([
+            'subOrders.seller',
+            'subOrders.items.returnRequest',
+            'subOrders.items.review',
+            'payments',
+        ])
             ->where('order_number', $orderNumber)
             ->firstOrFail();
 

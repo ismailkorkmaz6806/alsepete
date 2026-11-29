@@ -13,6 +13,7 @@ class SubOrder extends Model
         'order_id',
         'seller_id',
         'status',
+        'delivered_at',
         'cargo_company',
         'tracking_number',
         'commission_amount',
@@ -22,6 +23,7 @@ class SubOrder extends Model
     {
         return [
             'commission_amount' => 'decimal:2',
+            'delivered_at' => 'datetime',
         ];
     }
 
