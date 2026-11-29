@@ -7,9 +7,9 @@
                     <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                     {{ __('Onaylı Mağazalar & Orijinal Ürünler') }}
                 </span>
-                <span class="hidden sm:inline text-slate-400">
-                    <i class="fa-solid fa-truck-fast text-indigo-500 mr-1"></i> {{ __('Çoklu Satıcı Kargo Takibi') }}
-                </span>
+                <a href="{{ route('orders.index') }}" class="hidden sm:inline-flex items-center text-slate-500 hover:text-indigo-600 transition-colors">
+                    <i class="fa-solid fa-truck-fast text-indigo-500 mr-1.5"></i> {{ __('Çoklu Satıcı Kargo Takibi') }}
+                </a>
             </div>
 
             <div class="flex items-center space-x-4">

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
@@ -10,15 +11,22 @@ use Illuminate\View\View;
 class OrderController extends Controller
 {
     /**
-     * Müşterinin geçmiş siparişlerini listeler.
+     * Müşterinin geçmiş siparişlerini listeler (veya sipariş no ile filtreler).
      */
-    public function index(): View
+    public function index(Request $request): View
     {
-        $orders = Auth::user()
+        $query = Auth::user()
             ->orders()
-            ->with(['subOrders.seller', 'subOrders.items'])
-            ->latest()
-            ->paginate(10);
+            ->with(['subOrders.seller', 'subOrders.items']);
+
+        if ($request->filled('search')) {
+            $search = trim($request->input('search'));
+            $query->where('order_number', 'like', "%{$search}%");
+        }
+
+        $orders = $query->latest()
+            ->paginate(10)
+            ->withQueryString();
 
         return view('orders.index', compact('orders'));
     }
