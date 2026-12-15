@@ -9,23 +9,16 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        body { 
-            font-family: 'Plus Jakarta Sans', sans-serif; 
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
         }
         [x-cloak] { display: none !important; }
-        .subtle-mesh {
-            background-color: #f8fafc;
-            background-image: 
-                radial-gradient(at 10% 10%, rgba(99, 102, 241, 0.07) 0px, transparent 50%),
-                radial-gradient(at 90% 15%, rgba(14, 165, 233, 0.06) 0px, transparent 50%),
-                radial-gradient(at 50% 90%, rgba(168, 85, 247, 0.05) 0px, transparent 50%);
-        }
     </style>
     @livewireStyles
 </head>
-<body class="subtle-mesh text-slate-800 min-h-screen antialiased flex flex-col selection:bg-indigo-600 selection:text-white">
+<body class="bg-[#f5f5f7] text-slate-800 min-h-screen antialiased flex flex-col selection:bg-orange-500 selection:text-white">
 
     <!-- Ortak Header, Mega Menü & Dil Seçici -->
     @include('layouts.navigation')
@@ -50,44 +43,38 @@
                  x-init="startTimer()"
                  @mouseenter="stopTimer()"
                  @mouseleave="startTimer()"
-                 class="relative rounded-3xl overflow-hidden shadow-xl shadow-indigo-500/10 min-h-[300px] sm:min-h-[380px] bg-slate-900">
+                 class="relative rounded-2xl overflow-hidden border border-slate-200/80 shadow-sm min-h-[290px] sm:min-h-[360px] bg-slate-900">
             
             <!-- Slayt 1: Genel Kampanya -->
             <div x-show="activeSlide === 0" 
-                 x-transition:enter="transition ease-out duration-500"
-                 x-transition:enter-start="opacity-0 scale-95"
-                 x-transition:enter-end="opacity-100 scale-100"
-                 class="relative w-full h-full min-h-[300px] sm:min-h-[380px] bg-gradient-to-r from-indigo-700 via-indigo-600 to-violet-600 text-white p-8 sm:p-12 flex items-center justify-between gap-8">
+                 x-transition:enter="transition ease-out duration-400"
+                 x-transition:enter-start="opacity-0"
+                 x-transition:enter-end="opacity-100"
+                 class="relative w-full h-full min-h-[290px] sm:min-h-[360px] bg-slate-900 text-white p-8 sm:p-12 flex items-center justify-between gap-8">
                 <div class="relative z-10 max-w-xl space-y-4">
-                    <div class="inline-flex items-center gap-2 bg-white/20 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-white/20">
-                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                        <span class="text-xs font-bold text-white uppercase tracking-wider">{{ __('Haftanın Öne Çıkan Fırsatları') }}</span>
-                    </div>
-                    <h1 class="text-3xl sm:text-5xl font-black tracking-tight leading-[1.15]">
-                        {{ __('AlSepete ile Güvenli Alışveriş, Tek Sepette Binlerce Ürün.') }}
+                    <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-orange-400">
+                        {{ __('Haftanın Öne Çıkan Fırsatları') }}
+                    </span>
+                    <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+                        {{ __('Tek Sepette Binlerce Ürün, Güvenli Alışveriş.') }}
                     </h1>
-                    <p class="text-indigo-100 text-sm sm:text-base leading-relaxed max-w-xl">
-                        {{ __('Farklı satıcılardan tek seferde alışveriş yapın, bağımsız kargo takibini ve onaylı satıcı kalitesini yaşayın.') }}
+                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed max-w-lg">
+                        {{ __('Farklı mağazalardan tek seferde alışveriş yapın, kargonuzu anlık takip edin.') }}
                     </p>
                     <div class="pt-2 flex flex-wrap gap-3">
-                        <a href="#cok-satanlar" class="bg-white hover:bg-slate-50 text-indigo-700 font-extrabold px-6 py-3.5 rounded-2xl shadow-lg transition-all hover:scale-105 text-xs sm:text-sm flex items-center gap-2">
-                            {{ __('Fırsatları Keşfet') }} <i class="fa-solid fa-arrow-down text-xs"></i>
+                        <a href="#cok-satanlar" class="bg-orange-600 hover:bg-orange-700 text-white font-semibold px-5 py-3 rounded-lg transition-colors text-xs sm:text-sm flex items-center gap-2">
+                            {{ __('Fırsatları Keşfet') }} <i class="fa-solid fa-arrow-right text-xs"></i>
                         </a>
-                        <a href="{{ route('categories.show', 'elektronik') }}" class="bg-indigo-900/40 hover:bg-indigo-900/60 text-white border border-white/20 font-bold px-6 py-3.5 rounded-2xl backdrop-blur-md transition-all text-xs sm:text-sm">
+                        <a href="{{ route('categories.show', 'elektronik') }}" class="bg-white/10 hover:bg-white/20 text-white border border-white/15 font-semibold px-5 py-3 rounded-lg transition-colors text-xs sm:text-sm">
                             {{ __('Elektronik Vitrini') }}
                         </a>
                     </div>
                 </div>
 
                 <!-- Slayt 1 Görseli: Teknoloji & Cihazlar -->
-                <div class="hidden lg:flex items-center justify-center flex-1 relative pr-4">
-                    <div class="relative w-72 h-72 xl:w-80 xl:h-80 rounded-3xl overflow-hidden shadow-2xl border-4 border-white/20 transform rotate-1 hover:rotate-0 transition-transform duration-500">
+                <div class="hidden lg:flex items-center justify-end flex-1 pr-2">
+                    <div class="relative w-80 h-64 rounded-xl overflow-hidden border border-white/10">
                         <img src="https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=800&auto=format&fit=crop&q=80" alt="Elektronik Vitrini" class="w-full h-full object-cover">
-                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent"></div>
-                        <div class="absolute bottom-3 left-3 right-3 bg-white/95 backdrop-blur-md px-3.5 py-2 rounded-2xl text-slate-900 text-xs font-black shadow-lg flex items-center justify-between">
-                            <span class="flex items-center gap-1.5"><i class="fa-solid fa-laptop text-indigo-600"></i> {{ __('Akıllı Teknoloji') }}</span>
-                            <span class="text-indigo-600 font-extrabold bg-indigo-50 px-2 py-0.5 rounded-full">%30 {{ __('İndirim') }}</span>
-                        </div>
                     </div>
                 </div>
             </div>
@@ -95,37 +82,31 @@
             <!-- Slayt 2: Moda & Trendler -->
             <div x-show="activeSlide === 1" 
                  x-cloak
-                 x-transition:enter="transition ease-out duration-500"
-                 x-transition:enter-start="opacity-0 scale-95"
-                 x-transition:enter-end="opacity-100 scale-100"
-                 class="relative w-full h-full min-h-[300px] sm:min-h-[380px] bg-gradient-to-r from-rose-600 via-pink-600 to-amber-500 text-white p-8 sm:p-12 flex items-center justify-between gap-8">
+                 x-transition:enter="transition ease-out duration-400"
+                 x-transition:enter-start="opacity-0"
+                 x-transition:enter-end="opacity-100"
+                 class="relative w-full h-full min-h-[290px] sm:min-h-[360px] bg-stone-900 text-white p-8 sm:p-12 flex items-center justify-between gap-8">
                 <div class="relative z-10 max-w-xl space-y-4">
-                    <div class="inline-flex items-center gap-2 bg-white/20 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-white/20">
-                        <i class="fa-solid fa-fire text-amber-300 text-xs"></i>
-                        <span class="text-xs font-bold text-white uppercase tracking-wider">{{ __('Yeni Sezon Trendleri') }}</span>
-                    </div>
-                    <h2 class="text-3xl sm:text-5xl font-black tracking-tight leading-[1.15]">
-                        {{ __('Sezonun En Şık Tasarımları Şimdi AlSepete\'de!') }}
+                    <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-amber-400">
+                        {{ __('Yeni Sezon') }}
+                    </span>
+                    <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+                        {{ __('Yeni Sezon Koleksiyonları AlSepete\'de') }}
                     </h2>
-                    <p class="text-pink-100 text-sm sm:text-base leading-relaxed max-w-xl">
-                        {{ __('Seçkin tekstil üreticilerinden doğrudan gardırobunuza; özel indirimler ve aynı gün kargo imkanı.') }}
+                    <p class="text-stone-300 text-sm sm:text-base leading-relaxed max-w-lg">
+                        {{ __('Seçkin markalardan giyim ve aksesuar ürünlerinde sezon indirimleri ve hızlı teslimat.') }}
                     </p>
                     <div class="pt-2">
-                        <a href="{{ route('categories.show', 'moda-giyim') }}" class="bg-white hover:bg-slate-50 text-rose-700 font-extrabold px-6 py-3.5 rounded-2xl shadow-lg transition-all hover:scale-105 text-xs sm:text-sm inline-flex items-center gap-2">
+                        <a href="{{ route('categories.show', 'moda-giyim') }}" class="bg-white hover:bg-stone-100 text-stone-900 font-semibold px-5 py-3 rounded-lg transition-colors text-xs sm:text-sm inline-flex items-center gap-2">
                             {{ __('Moda Ürünlerini İncele') }} <i class="fa-solid fa-arrow-right text-xs"></i>
                         </a>
                     </div>
                 </div>
 
                 <!-- Slayt 2 Görseli: Moda & Yaşam Tarzı -->
-                <div class="hidden lg:flex items-center justify-center flex-1 relative pr-4">
-                    <div class="relative w-72 h-72 xl:w-80 xl:h-80 rounded-3xl overflow-hidden shadow-2xl border-4 border-white/20 transform -rotate-1 hover:rotate-0 transition-transform duration-500">
+                <div class="hidden lg:flex items-center justify-end flex-1 pr-2">
+                    <div class="relative w-80 h-64 rounded-xl overflow-hidden border border-white/10">
                         <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?w=800&auto=format&fit=crop&q=80" alt="Moda Vitrini" class="w-full h-full object-cover">
-                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent"></div>
-                        <div class="absolute bottom-3 left-3 right-3 bg-white/95 backdrop-blur-md px-3.5 py-2 rounded-2xl text-slate-900 text-xs font-black shadow-lg flex items-center justify-between">
-                            <span class="flex items-center gap-1.5"><i class="fa-solid fa-bag-shopping text-rose-600"></i> {{ __('Yeni Sezon') }}</span>
-                            <span class="text-rose-600 font-extrabold bg-rose-50 px-2 py-0.5 rounded-full">%40 {{ __('İndirim') }}</span>
-                        </div>
                     </div>
                 </div>
             </div>
@@ -133,37 +114,31 @@
             <!-- Slayt 3: Ev & Yaşam / Mutfak -->
             <div x-show="activeSlide === 2" 
                  x-cloak
-                 x-transition:enter="transition ease-out duration-500"
-                 x-transition:enter-start="opacity-0 scale-95"
-                 x-transition:enter-end="opacity-100 scale-100"
-                 class="relative w-full h-full min-h-[300px] sm:min-h-[380px] bg-gradient-to-r from-sky-600 via-blue-600 to-indigo-700 text-white p-8 sm:p-12 flex items-center justify-between gap-8">
+                 x-transition:enter="transition ease-out duration-400"
+                 x-transition:enter-start="opacity-0"
+                 x-transition:enter-end="opacity-100"
+                 class="relative w-full h-full min-h-[290px] sm:min-h-[360px] bg-zinc-900 text-white p-8 sm:p-12 flex items-center justify-between gap-8">
                 <div class="relative z-10 max-w-xl space-y-4">
-                    <div class="inline-flex items-center gap-2 bg-white/20 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-white/20">
-                        <i class="fa-solid fa-shield-halved text-emerald-300 text-xs"></i>
-                        <span class="text-xs font-bold text-white uppercase tracking-wider">{{ __('Onaylı Satıcı Ekosistemi') }}</span>
-                    </div>
-                    <h2 class="text-3xl sm:text-5xl font-black tracking-tight leading-[1.15]">
-                        {{ __('Eviniz ve Çalışma Alanınız İçin İhtiyacınız Olan Her Şey.') }}
+                    <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-emerald-400">
+                        {{ __('Ev & Yaşam') }}
+                    </span>
+                    <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+                        {{ __('Eviniz ve Çalışma Alanınız İçin Seçkin Ürünler') }}
                     </h2>
-                    <p class="text-sky-100 text-sm sm:text-base leading-relaxed max-w-xl">
-                        {{ __('Ergonomik koltuklar, akıllı aksesuarlar ve mutfak gereçleri özel fiyatlarla sizleri bekliyor.') }}
+                    <p class="text-zinc-300 text-sm sm:text-base leading-relaxed max-w-lg">
+                        {{ __('Mutfak gereçlerinden dekorasyona kadar tüm ev ihtiyaçlarınız avantajlı fiyatlarla.') }}
                     </p>
                     <div class="pt-2">
-                        <a href="{{ route('categories.show', 'ev-yasam') }}" class="bg-white hover:bg-slate-50 text-sky-700 font-extrabold px-6 py-3.5 rounded-2xl shadow-lg transition-all hover:scale-105 text-xs sm:text-sm inline-flex items-center gap-2">
+                        <a href="{{ route('categories.show', 'ev-yasam') }}" class="bg-orange-600 hover:bg-orange-700 text-white font-semibold px-5 py-3 rounded-lg transition-colors text-xs sm:text-sm inline-flex items-center gap-2">
                             {{ __('Koleksiyonu Keşfet') }} <i class="fa-solid fa-arrow-right text-xs"></i>
                         </a>
                     </div>
                 </div>
 
                 <!-- Slayt 3 Görseli: Ev & Mutfak -->
-                <div class="hidden lg:flex items-center justify-center flex-1 relative pr-4">
-                    <div class="relative w-72 h-72 xl:w-80 xl:h-80 rounded-3xl overflow-hidden shadow-2xl border-4 border-white/20 transform rotate-1 hover:rotate-0 transition-transform duration-500">
+                <div class="hidden lg:flex items-center justify-end flex-1 pr-2">
+                    <div class="relative w-80 h-64 rounded-xl overflow-hidden border border-white/10">
                         <img src="https://images.unsplash.com/photo-1556911220-e15b29be8c8f?w=800&auto=format&fit=crop&q=80" alt="Ev ve Yaşam" class="w-full h-full object-cover">
-                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent"></div>
-                        <div class="absolute bottom-3 left-3 right-3 bg-white/95 backdrop-blur-md px-3.5 py-2 rounded-2xl text-slate-900 text-xs font-black shadow-lg flex items-center justify-between">
-                            <span class="flex items-center gap-1.5"><i class="fa-solid fa-couch text-sky-600"></i> {{ __('Ev & Yaşam') }}</span>
-                            <span class="text-sky-600 font-extrabold bg-sky-50 px-2 py-0.5 rounded-full">{{ __('Fırsat') }}</span>
-                        </div>
                     </div>
                 </div>
             </div>

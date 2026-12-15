@@ -154,21 +154,13 @@
             <livewire:product-questions :product="$product" />
         </div>
 
-        <!-- Bonus Görev 1: "Bu Ürünü Alanlar Bunları da Aldı" Öneri Sistemi (+2 Puan) -->
+        <!-- Benzer Önerilen Ürünler -->
         @if(isset($relatedProducts) && $relatedProducts->count() > 0)
             <div id="oneriler" class="scroll-mt-28 space-y-4">
                 <div class="flex items-center justify-between">
-                    <div>
-                        <div class="flex items-center gap-2 mb-1">
-                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
-                                <i class="fa-solid fa-award text-[10px] me-1"></i> {{ __('Bonus Özellik (+2 Puan)') }}
-                            </span>
-                        </div>
-                        <h3 class="text-xl font-black text-slate-900 tracking-tight flex items-center gap-2">
-                            <i class="fa-solid fa-sparkles text-indigo-600"></i>
-                            {{ __('Bu Ürünü Alanlar Bunları da Aldı') }}
-                        </h3>
-                    </div>
+                    <h3 class="text-lg font-bold text-slate-900 tracking-tight">
+                        {{ __('Bu Ürünü Alanlar Bunları da Aldı') }}
+                    </h3>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">

@@ -12,19 +12,19 @@
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
         
         @livewireStyles
 
         <style>
-            body { font-family: 'Plus Jakarta Sans', sans-serif; }
+            body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
             [x-cloak] { display: none !important; }
         </style>
 
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="bg-slate-50 text-slate-800 min-h-screen antialiased flex flex-col selection:bg-indigo-600 selection:text-white">
+    <body class="bg-[#f5f5f7] text-slate-800 min-h-screen antialiased flex flex-col selection:bg-orange-500 selection:text-white">
         <!-- Common Header & Mega Menu -->
         @include('layouts.navigation')
 
