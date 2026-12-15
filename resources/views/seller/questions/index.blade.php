@@ -2,9 +2,15 @@
     <x-slot name="header">
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
-                <span class="text-xs text-slate-500 font-medium block mb-1">{{ Auth::user()->seller->store_name }}</span>
-                <h2 class="font-bold text-2xl text-slate-900 leading-tight flex items-center gap-2">
-                    <i class="fa-solid fa-comments text-slate-500"></i>
+                <div class="flex items-center gap-2 mb-1">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
+                        <i class="fa-solid fa-award text-[10px] me-1"></i> {{ __('Bonus Modül (+2 Puan)') }}
+                    </span>
+                    <span class="text-xs text-slate-400">|</span>
+                    <span class="text-xs text-slate-500 font-medium">{{ Auth::user()->seller->store_name }}</span>
+                </div>
+                <h2 class="font-black text-2xl text-slate-900 leading-tight flex items-center gap-2">
+                    <i class="fa-solid fa-comments text-indigo-600"></i>
                     {{ __('Müşteri Soru & Cevap Yönetimi') }}
                 </h2>
             </div>
