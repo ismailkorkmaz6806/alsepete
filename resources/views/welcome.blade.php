@@ -18,443 +18,290 @@
     </style>
     @livewireStyles
 </head>
-<body class="bg-[#f5f5f7] text-slate-800 min-h-screen antialiased flex flex-col selection:bg-orange-500 selection:text-white">
+<body class="bg-[#fafafa] text-[#333333] min-h-screen antialiased flex flex-col selection:bg-[#f27a1a] selection:text-white">
 
     <!-- Ortak Header, Mega Menü & Dil Seçici -->
     @include('layouts.navigation')
 
-    <!-- Ana İçerik -->
-    <main class="max-w-7xl mx-auto px-4 py-8 space-y-12 flex-1 w-full">
+    @php
+        $categoryVisuals = [
+            'elektronik' => 'https://images.unsplash.com/photo-1518770660439-4636190af475?w=400&auto=format&fit=crop&q=80',
+            'moda-giyim' => 'https://images.unsplash.com/photo-1445205170230-053b83016050?w=400&auto=format&fit=crop&q=80',
+            'ev-yasam' => 'https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?w=400&auto=format&fit=crop&q=80',
+            'spor-outdoor' => 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=400&auto=format&fit=crop&q=80',
+            'kozmetik-kisisel-bakim' => 'https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=400&auto=format&fit=crop&q=80',
+        ];
+    @endphp
 
-        <!-- 1. Hafta 3: Dinamik Banner Slider (Alpine.js) -->
-        <section x-data="{
+    <!-- Ana İçerik -->
+    <main class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-8 flex-1 w-full">
+
+        <!-- 1. Hızlı Dairesel Kategori Şeridi (Trendyol / Hepsiburada Çizgisi) -->
+        <section class="bg-white border border-[#e6e6e6] rounded-lg px-4 py-3.5">
+            <div class="flex items-center justify-between sm:justify-start gap-5 sm:gap-7 overflow-x-auto pb-1">
+                <a href="#cok-satanlar" class="group flex flex-col items-center gap-1.5 shrink-0 w-[76px] text-center">
+                    <div class="w-14 h-14 rounded-full border-2 border-[#f27a1a] bg-orange-50 flex items-center justify-center text-[#f27a1a] text-lg transition-transform group-hover:scale-105">
+                        <i class="fa-solid fa-fire"></i>
+                    </div>
+                    <span class="text-[11px] font-semibold text-[#333333] group-hover:text-[#f27a1a] leading-tight line-clamp-2">{{ __('Çok Satanlar') }}</span>
+                </a>
+
+                <a href="#yeni-gelenler" class="group flex flex-col items-center gap-1.5 shrink-0 w-[76px] text-center">
+                    <div class="w-14 h-14 rounded-full border-2 border-[#e6e6e6] group-hover:border-[#f27a1a] bg-[#f5f5f5] flex items-center justify-center text-[#222222] group-hover:text-[#f27a1a] text-lg transition-all">
+                        <i class="fa-solid fa-bolt"></i>
+                    </div>
+                    <span class="text-[11px] font-semibold text-[#333333] group-hover:text-[#f27a1a] leading-tight line-clamp-2">{{ __('Yeni Gelenler') }}</span>
+                </a>
+
+                @foreach($categories as $cat)
+                    @php
+                        $thumb = $categoryVisuals[$cat->slug] ?? 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&auto=format&fit=crop&q=80';
+                    @endphp
+                    <a href="{{ route('categories.show', $cat->slug) }}" class="group flex flex-col items-center gap-1.5 shrink-0 w-[84px] text-center">
+                        <div class="w-14 h-14 rounded-full border-2 border-[#e6e6e6] group-hover:border-[#f27a1a] overflow-hidden bg-[#f8f8f8] transition-colors">
+                            <img src="{{ $thumb }}" alt="{{ $cat->name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200">
+                        </div>
+                        <span class="text-[11px] font-semibold text-[#333333] group-hover:text-[#f27a1a] leading-tight line-clamp-2">
+                            {{ __($cat->name) }}
+                        </span>
+                    </a>
+                @endforeach
+            </div>
+        </section>
+
+        <!-- 2. Kampanya & Merchandising Vitrini (8 Sütun Ana Slider + 4 Sütun Yan Kartlar) -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <!-- Sol 8 Sütun: Ana Kampanya Slider -->
+            <div x-data="{
                     activeSlide: 0,
                     slidesCount: 3,
                     timer: null,
                     startTimer() {
                         this.timer = setInterval(() => {
                             this.activeSlide = (this.activeSlide + 1) % this.slidesCount;
-                        }, 5000);
+                        }, 5500);
                     },
                     stopTimer() {
                         clearInterval(this.timer);
                     }
-                 }" 
+                 }"
                  x-init="startTimer()"
                  @mouseenter="stopTimer()"
                  @mouseleave="startTimer()"
-                 class="relative rounded-2xl overflow-hidden border border-slate-200/80 shadow-sm min-h-[290px] sm:min-h-[360px] bg-slate-900">
-            
-            <!-- Slayt 1: Genel Kampanya -->
-            <div x-show="activeSlide === 0" 
-                 x-transition:enter="transition ease-out duration-400"
-                 x-transition:enter-start="opacity-0"
-                 x-transition:enter-end="opacity-100"
-                 class="relative w-full h-full min-h-[290px] sm:min-h-[360px] bg-slate-900 text-white p-8 sm:p-12 flex items-center justify-between gap-8">
-                <div class="relative z-10 max-w-xl space-y-4">
-                    <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-orange-400">
-                        {{ __('Haftanın Öne Çıkan Fırsatları') }}
-                    </span>
-                    <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
-                        {{ __('Tek Sepette Binlerce Ürün, Güvenli Alışveriş.') }}
-                    </h1>
-                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed max-w-lg">
-                        {{ __('Farklı mağazalardan tek seferde alışveriş yapın, kargonuzu anlık takip edin.') }}
-                    </p>
-                    <div class="pt-2 flex flex-wrap gap-3">
-                        <a href="#cok-satanlar" class="bg-orange-600 hover:bg-orange-700 text-white font-semibold px-5 py-3 rounded-lg transition-colors text-xs sm:text-sm flex items-center gap-2">
-                            {{ __('Fırsatları Keşfet') }} <i class="fa-solid fa-arrow-right text-xs"></i>
-                        </a>
-                        <a href="{{ route('categories.show', 'elektronik') }}" class="bg-white/10 hover:bg-white/20 text-white border border-white/15 font-semibold px-5 py-3 rounded-lg transition-colors text-xs sm:text-sm">
-                            {{ __('Elektronik Vitrini') }}
-                        </a>
-                    </div>
-                </div>
+                 class="lg:col-span-8 relative rounded-xl overflow-hidden border border-[#e6e6e6] bg-[#1a1a1a] min-h-[280px] sm:min-h-[320px]">
 
-                <!-- Slayt 1 Görseli: Teknoloji & Cihazlar -->
-                <div class="hidden lg:flex items-center justify-end flex-1 pr-2">
-                    <div class="relative w-80 h-64 rounded-xl overflow-hidden border border-white/10">
-                        <img src="https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=800&auto=format&fit=crop&q=80" alt="Elektronik Vitrini" class="w-full h-full object-cover">
-                    </div>
-                </div>
-            </div>
-
-            <!-- Slayt 2: Moda & Trendler -->
-            <div x-show="activeSlide === 1" 
-                 x-cloak
-                 x-transition:enter="transition ease-out duration-400"
-                 x-transition:enter-start="opacity-0"
-                 x-transition:enter-end="opacity-100"
-                 class="relative w-full h-full min-h-[290px] sm:min-h-[360px] bg-stone-900 text-white p-8 sm:p-12 flex items-center justify-between gap-8">
-                <div class="relative z-10 max-w-xl space-y-4">
-                    <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-amber-400">
-                        {{ __('Yeni Sezon') }}
-                    </span>
-                    <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
-                        {{ __('Yeni Sezon Koleksiyonları AlSepete\'de') }}
-                    </h2>
-                    <p class="text-stone-300 text-sm sm:text-base leading-relaxed max-w-lg">
-                        {{ __('Seçkin markalardan giyim ve aksesuar ürünlerinde sezon indirimleri ve hızlı teslimat.') }}
-                    </p>
-                    <div class="pt-2">
-                        <a href="{{ route('categories.show', 'moda-giyim') }}" class="bg-white hover:bg-stone-100 text-stone-900 font-semibold px-5 py-3 rounded-lg transition-colors text-xs sm:text-sm inline-flex items-center gap-2">
-                            {{ __('Moda Ürünlerini İncele') }} <i class="fa-solid fa-arrow-right text-xs"></i>
-                        </a>
-                    </div>
-                </div>
-
-                <!-- Slayt 2 Görseli: Moda & Yaşam Tarzı -->
-                <div class="hidden lg:flex items-center justify-end flex-1 pr-2">
-                    <div class="relative w-80 h-64 rounded-xl overflow-hidden border border-white/10">
-                        <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?w=800&auto=format&fit=crop&q=80" alt="Moda Vitrini" class="w-full h-full object-cover">
-                    </div>
-                </div>
-            </div>
-
-            <!-- Slayt 3: Ev & Yaşam / Mutfak -->
-            <div x-show="activeSlide === 2" 
-                 x-cloak
-                 x-transition:enter="transition ease-out duration-400"
-                 x-transition:enter-start="opacity-0"
-                 x-transition:enter-end="opacity-100"
-                 class="relative w-full h-full min-h-[290px] sm:min-h-[360px] bg-zinc-900 text-white p-8 sm:p-12 flex items-center justify-between gap-8">
-                <div class="relative z-10 max-w-xl space-y-4">
-                    <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-emerald-400">
-                        {{ __('Ev & Yaşam') }}
-                    </span>
-                    <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
-                        {{ __('Eviniz ve Çalışma Alanınız İçin Seçkin Ürünler') }}
-                    </h2>
-                    <p class="text-zinc-300 text-sm sm:text-base leading-relaxed max-w-lg">
-                        {{ __('Mutfak gereçlerinden dekorasyona kadar tüm ev ihtiyaçlarınız avantajlı fiyatlarla.') }}
-                    </p>
-                    <div class="pt-2">
-                        <a href="{{ route('categories.show', 'ev-yasam') }}" class="bg-orange-600 hover:bg-orange-700 text-white font-semibold px-5 py-3 rounded-lg transition-colors text-xs sm:text-sm inline-flex items-center gap-2">
-                            {{ __('Koleksiyonu Keşfet') }} <i class="fa-solid fa-arrow-right text-xs"></i>
-                        </a>
-                    </div>
-                </div>
-
-                <!-- Slayt 3 Görseli: Ev & Mutfak -->
-                <div class="hidden lg:flex items-center justify-end flex-1 pr-2">
-                    <div class="relative w-80 h-64 rounded-xl overflow-hidden border border-white/10">
-                        <img src="https://images.unsplash.com/photo-1556911220-e15b29be8c8f?w=800&auto=format&fit=crop&q=80" alt="Ev ve Yaşam" class="w-full h-full object-cover">
-                    </div>
-                </div>
-            </div>
-
-            <!-- Slider Okları (Next & Prev) -->
-            <button @click="activeSlide = (activeSlide - 1 + slidesCount) % slidesCount" 
-                    class="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/20 hover:bg-white/40 backdrop-blur-md text-white flex items-center justify-center transition-all focus:outline-none">
-                <i class="fa-solid fa-chevron-left text-xs"></i>
-            </button>
-            <button @click="activeSlide = (activeSlide + 1) % slidesCount" 
-                    class="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/20 hover:bg-white/40 backdrop-blur-md text-white flex items-center justify-center transition-all focus:outline-none">
-                <i class="fa-solid fa-chevron-right text-xs"></i>
-            </button>
-
-            <!-- Gösterge Noktaları (Dots) -->
-            <div class="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-2 z-20">
-                <template x-for="i in slidesCount" :key="i">
-                    <button @click="activeSlide = i - 1" 
-                            class="h-2 rounded-full transition-all focus:outline-none"
-                            :class="activeSlide === (i - 1) ? 'w-8 bg-white' : 'w-2 bg-white/40 hover:bg-white/60'">
-                    </button>
-                </template>
-            </div>
-        </section>
-
-        <!-- 2. Hafta 3: Öne Çıkan Kategoriler -->
-        <section class="space-y-4">
-            <div class="flex items-center justify-between">
-                <div>
-                    <h2 class="text-xl font-black text-slate-900 tracking-tight">{{ __('Öne Çıkan Kategoriler') }}</h2>
-                    <p class="text-xs text-slate-500">{{ __('İhtiyacınız olan ürünleri kategori bazında filtreleyin') }}</p>
-                </div>
-                <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">{{ count($categories) }} {{ __('Kategori') }}</span>
-            </div>
-
-            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
-                @php
-                    $categoryVisuals = [
-                        'elektronik' => [
-                            'img' => 'https://images.unsplash.com/photo-1498049794561-7780e7231661?w=600&auto=format&fit=crop&q=80',
-                            'icon' => 'fa-laptop',
-                            'badge' => 'bg-indigo-600',
-                            'border' => 'hover:border-indigo-400',
-                        ],
-                        'moda-giyim' => [
-                            'img' => 'https://images.unsplash.com/photo-1445205170230-053b83016050?w=600&auto=format&fit=crop&q=80',
-                            'icon' => 'fa-shirt',
-                            'badge' => 'bg-rose-600',
-                            'border' => 'hover:border-rose-400',
-                        ],
-                        'ev-yasam' => [
-                            'img' => 'https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?w=600&auto=format&fit=crop&q=80',
-                            'icon' => 'fa-couch',
-                            'badge' => 'bg-emerald-600',
-                            'border' => 'hover:border-emerald-400',
-                        ],
-                        'spor-outdoor' => [
-                            'img' => 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=600&auto=format&fit=crop&q=80',
-                            'icon' => 'fa-dumbbell',
-                            'badge' => 'bg-amber-600',
-                            'border' => 'hover:border-amber-400',
-                        ],
-                        'kozmetik-kisisel-bakim' => [
-                            'img' => 'https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=600&auto=format&fit=crop&q=80',
-                            'icon' => 'fa-sparkles',
-                            'badge' => 'bg-fuchsia-600',
-                            'border' => 'hover:border-fuchsia-400',
-                        ],
-                    ];
-                @endphp
-                @foreach($categories as $idx => $cat)
-                    @php
-                        $visual = $categoryVisuals[$cat->slug] ?? [
-                            'img' => 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop&q=80',
-                            'icon' => 'fa-tag',
-                            'badge' => 'bg-slate-700',
-                            'border' => 'hover:border-slate-400',
-                        ];
-                    @endphp
-                    <a href="{{ route('categories.show', $cat->slug) }}" 
-                       class="group bg-white rounded-2xl border border-slate-200/80 {{ $visual['border'] }} p-3 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between hover:-translate-y-1 overflow-hidden">
-                        
-                        <!-- Kategori Görseli -->
-                        <div class="relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-slate-100 mb-3">
-                            <img src="{{ $visual['img'] }}" 
-                                 alt="{{ $cat->name }}" 
-                                 class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
-                            <div class="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-transparent to-transparent"></div>
-                            
-                            <!-- İkon Rozeti -->
-                            <div class="absolute top-2 right-2 w-7 h-7 rounded-lg {{ $visual['badge'] }} text-white flex items-center justify-center text-xs shadow-md">
-                                <i class="fa-solid {{ $visual['icon'] }}"></i>
-                            </div>
-
-                            <!-- Alt Kategori Sayısı (Görsel İçi Rozet) -->
-                            <div class="absolute bottom-2 left-2 bg-white/90 backdrop-blur-xs px-2 py-0.5 rounded-md text-[10px] font-black text-slate-800 shadow-xs">
-                                {{ $cat->children->count() }} {{ __('Alt Kategori') }}
-                            </div>
+                <!-- Slayt 1 -->
+                <div x-show="activeSlide === 0"
+                     x-transition:enter="transition ease-out duration-300"
+                     x-transition:enter-start="opacity-0"
+                     x-transition:enter-end="opacity-100"
+                     class="relative w-full h-full min-h-[280px] sm:min-h-[320px] flex items-center">
+                    <img src="https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=1200&auto=format&fit=crop&q=80" alt="Elektronik Vitrini" class="absolute inset-0 w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-gradient-to-r from-[#111111]/90 via-[#111111]/70 to-transparent"></div>
+                    <div class="relative z-10 max-w-lg p-7 sm:p-10 text-white space-y-3">
+                        <span class="inline-block bg-[#f27a1a] text-white text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-sm">
+                            {{ __('Haftanın Öne Çıkan Fırsatları') }}
+                        </span>
+                        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug">
+                            {{ __('Teknolojiden Modaya Binlerce Üründe Büyük İndirim') }}
+                        </h1>
+                        <p class="text-slate-200 text-xs sm:text-sm leading-relaxed">
+                            {{ __('Onaylı satıcılardan aynı gün kargo ve 14 gün koşulsuz iade güvencesiyle alışveriş yapın.') }}
+                        </p>
+                        <div class="pt-1 flex flex-wrap gap-2.5">
+                            <a href="#cok-satanlar" class="bg-[#f27a1a] hover:bg-[#d96712] text-white font-semibold px-5 py-2.5 rounded-md text-xs transition-colors inline-flex items-center gap-2">
+                                {{ __('Fırsatları İncele') }} <i class="fa-solid fa-arrow-right text-[11px]"></i>
+                            </a>
+                            <a href="{{ route('categories.show', 'elektronik') }}" class="bg-white/15 hover:bg-white/25 text-white border border-white/25 font-semibold px-4 py-2.5 rounded-md text-xs transition-colors">
+                                {{ __('Elektronik') }}
+                            </a>
                         </div>
+                    </div>
+                </div>
 
-                        <!-- Başlık & Keşfet Linki -->
-                        <div class="text-center px-1 pb-1">
-                            <h3 class="font-extrabold text-slate-800 text-sm group-hover:text-indigo-600 transition-colors line-clamp-1">
-                                {{ __($cat->name) }}
-                            </h3>
-                            <span class="text-[11px] font-semibold text-indigo-600 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1 mt-0.5">
-                                <span>{{ __('Keşfet') }}</span>
-                                <i class="fa-solid fa-arrow-right text-[9px]"></i>
-                            </span>
+                <!-- Slayt 2 -->
+                <div x-show="activeSlide === 1"
+                     x-cloak
+                     x-transition:enter="transition ease-out duration-300"
+                     x-transition:enter-start="opacity-0"
+                     x-transition:enter-end="opacity-100"
+                     class="relative w-full h-full min-h-[280px] sm:min-h-[320px] flex items-center">
+                    <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1200&auto=format&fit=crop&q=80" alt="Moda Vitrini" class="absolute inset-0 w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-gradient-to-r from-[#111111]/90 via-[#111111]/65 to-transparent"></div>
+                    <div class="relative z-10 max-w-lg p-7 sm:p-10 text-white space-y-3">
+                        <span class="inline-block bg-[#d92626] text-white text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-sm">
+                            {{ __('Yeni Sezon') }}
+                        </span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug">
+                            {{ __('Yeni Sezon Giyim ve Ayakkabı Koleksiyonları') }}
+                        </h2>
+                        <p class="text-slate-200 text-xs sm:text-sm leading-relaxed">
+                            {{ __('Sevilen markaların yeni sezon ürünlerinde sepet indirimlerini kaçırmayın.') }}
+                        </p>
+                        <div class="pt-1">
+                            <a href="{{ route('categories.show', 'moda-giyim') }}" class="bg-[#f27a1a] hover:bg-[#d96712] text-white font-semibold px-5 py-2.5 rounded-md text-xs transition-colors inline-flex items-center gap-2">
+                                {{ __('Moda Ürünlerini İncele') }} <i class="fa-solid fa-arrow-right text-[11px]"></i>
+                            </a>
                         </div>
-                    </a>
-                @endforeach
-            </div>
-        </section>
+                    </div>
+                </div>
 
-        <!-- 3. Hafta 3: "Çok Satanlar" Vitrini (SEO URL: /urun/{slug}) -->
-        <section id="cok-satanlar" class="space-y-4">
-            <div class="flex items-center justify-between">
-                <div>
-                    <div class="flex items-center gap-2 mb-1">
-                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-800 uppercase">
-                            <i class="fa-solid fa-fire text-rose-600 me-1"></i> {{ __('Trend Ürünler') }}
+                <!-- Slayt 3 -->
+                <div x-show="activeSlide === 2"
+                     x-cloak
+                     x-transition:enter="transition ease-out duration-300"
+                     x-transition:enter-start="opacity-0"
+                     x-transition:enter-end="opacity-100"
+                     class="relative w-full h-full min-h-[280px] sm:min-h-[320px] flex items-center">
+                    <img src="https://images.unsplash.com/photo-1556911220-e15b29be8c8f?w=1200&auto=format&fit=crop&q=80" alt="Ev ve Yaşam" class="absolute inset-0 w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-gradient-to-r from-[#111111]/90 via-[#111111]/65 to-transparent"></div>
+                    <div class="relative z-10 max-w-lg p-7 sm:p-10 text-white space-y-3">
+                        <span class="inline-block bg-emerald-600 text-white text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-sm">
+                            {{ __('Ev & Mutfak') }}
+                        </span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug">
+                            {{ __('Eviniz ve Mutfağınız İçin İhtiyacınız Olan Her Şey') }}
+                        </h2>
+                        <p class="text-slate-200 text-xs sm:text-sm leading-relaxed">
+                            {{ __('Küçük ev aletleri, mutfak gereçleri ve yaşam alanı ürünlerinde avantajlı fiyatlar.') }}
+                        </p>
+                        <div class="pt-1">
+                            <a href="{{ route('categories.show', 'ev-yasam') }}" class="bg-[#f27a1a] hover:bg-[#d96712] text-white font-semibold px-5 py-2.5 rounded-md text-xs transition-colors inline-flex items-center gap-2">
+                                {{ __('Koleksiyonu Keşfet') }} <i class="fa-solid fa-arrow-right text-[11px]"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Oklar -->
+                <button @click="activeSlide = (activeSlide - 1 + slidesCount) % slidesCount"
+                        class="absolute left-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/40 hover:bg-black/65 text-white flex items-center justify-center transition-colors focus:outline-none">
+                    <i class="fa-solid fa-chevron-left text-xs"></i>
+                </button>
+                <button @click="activeSlide = (activeSlide + 1) % slidesCount"
+                        class="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/40 hover:bg-black/65 text-white flex items-center justify-center transition-colors focus:outline-none">
+                    <i class="fa-solid fa-chevron-right text-xs"></i>
+                </button>
+
+                <!-- Noktalar -->
+                <div class="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 z-20">
+                    <template x-for="i in slidesCount" :key="i">
+                        <button @click="activeSlide = i - 1"
+                                class="h-1.5 rounded-full transition-all focus:outline-none"
+                                :class="activeSlide === (i - 1) ? 'w-6 bg-[#f27a1a]' : 'w-1.5 bg-white/50 hover:bg-white/80'">
+                        </button>
+                    </template>
+                </div>
+            </div>
+
+            <!-- Sağ 4 Sütun: 2 Adet Yan Kampanya Kartı -->
+            <div class="lg:col-span-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4">
+                <a href="{{ route('categories.show', 'elektronik') }}" class="group relative rounded-xl overflow-hidden border border-[#e6e6e6] min-h-[148px] flex items-end p-5 bg-[#1a1a1a]">
+                    <img src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=700&auto=format&fit=crop&q=80" alt="Flaş İndirimler" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                    <div class="absolute inset-0 bg-gradient-to-t from-[#111111]/90 via-[#111111]/45 to-transparent"></div>
+                    <div class="relative z-10 text-white space-y-1">
+                        <span class="inline-block bg-[#f27a1a] text-white text-[10px] font-bold px-2 py-0.5 rounded-sm uppercase">
+                            {{ __('Flaş İndirimler') }}
+                        </span>
+                        <h3 class="text-base font-bold leading-snug">{{ __('Telefon & Bilgisayar Fırsatları') }}</h3>
+                        <span class="text-[11px] text-slate-200 inline-flex items-center gap-1 group-hover:text-[#f27a1a] transition-colors">
+                            {{ __('Ürünleri Gör') }} <i class="fa-solid fa-chevron-right text-[9px]"></i>
                         </span>
                     </div>
-                    <h2 class="text-xl font-black text-slate-900 tracking-tight">{{ __('Çok Satanlar') }}</h2>
-                    <p class="text-xs text-slate-500">{{ __('AlSepete müşterilerinin en çok tercih ettiği popüler ürünler') }}</p>
+                </a>
+
+                <a href="{{ route('categories.show', 'moda-giyim') }}" class="group relative rounded-xl overflow-hidden border border-[#e6e6e6] min-h-[148px] flex items-end p-5 bg-[#1a1a1a]">
+                    <img src="https://images.unsplash.com/photo-1445205170230-053b83016050?w=700&auto=format&fit=crop&q=80" alt="Yeni Sezon Moda" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                    <div class="absolute inset-0 bg-gradient-to-t from-[#111111]/90 via-[#111111]/45 to-transparent"></div>
+                    <div class="relative z-10 text-white space-y-1">
+                        <span class="inline-block bg-[#222222] text-white text-[10px] font-bold px-2 py-0.5 rounded-sm uppercase border border-white/20">
+                            {{ __('Yeni Sezon Moda') }}
+                        </span>
+                        <h3 class="text-base font-bold leading-snug">{{ __('Giyim & Aksesuar Trendleri') }}</h3>
+                        <span class="text-[11px] text-slate-200 inline-flex items-center gap-1 group-hover:text-[#f27a1a] transition-colors">
+                            {{ __('Keşfet') }} <i class="fa-solid fa-chevron-right text-[9px]"></i>
+                        </span>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <!-- 3. "Çok Satanlar" Ürün Vitrini -->
+        <section id="cok-satanlar" class="space-y-3.5">
+            <div class="flex items-center justify-between border-b border-[#eeeeee] pb-2.5">
+                <div class="flex items-baseline gap-2.5">
+                    <h2 class="text-lg font-bold text-[#222222] tracking-tight">{{ __('Çok Satanlar') }}</h2>
+                    <span class="text-xs text-[#8c8c8c] hidden sm:inline">&bull; {{ __('Trend Ürünler') }}</span>
                 </div>
+                <a href="{{ route('search') }}" class="text-xs font-semibold text-[#f27a1a] hover:underline flex items-center gap-1">
+                    <span>{{ __('Tümünü Gör') }}</span>
+                    <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                </a>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3.5">
                 @foreach($bestsellers as $product)
-                    @php
-                        $primaryVariant = $product->variants->first();
-                        $productImage = $product->featured_image;
-                    @endphp
-                    <a href="{{ route('products.show', $product->slug) }}" 
-                       class="group bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs hover:shadow-xl hover:border-indigo-300 transition-all flex flex-col justify-between">
-                        
-                        <div>
-                            <!-- Ürün Görseli -->
-                            <div class="relative aspect-square rounded-xl bg-slate-50 overflow-hidden mb-3">
-                                <img src="{{ $productImage }}" 
-                                     alt="{{ $product->name }}" 
-                                     onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800&auto=format&fit=crop&q=80';"
-                                     class="w-full h-full object-contain p-2 group-hover:scale-105 transition-transform duration-300">
-                                
-                                @if($primaryVariant && $primaryVariant->discount_price)
-                                    <span class="absolute top-2 left-2 bg-rose-500 text-white font-extrabold text-[10px] px-2 py-0.5 rounded-full shadow-xs">
-                                        %{{ round((($primaryVariant->price - $primaryVariant->discount_price) / $primaryVariant->price) * 100) }}
-                                    </span>
-                                @endif
-
-                                @if($product->brand)
-                                    <span class="absolute top-2 right-2 bg-white/90 backdrop-blur-xs text-slate-700 font-bold text-[9px] px-2 py-0.5 rounded-md border border-slate-200/60">
-                                        {{ $product->brand->name }}
-                                    </span>
-                                @endif
-                            </div>
-
-                            <!-- Kategori & Başlık -->
-                            <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block mb-1">
-                                {{ __($product->category->name) }}
-                            </span>
-                            <h3 class="text-xs font-bold text-slate-900 group-hover:text-indigo-600 transition-colors line-clamp-2 leading-relaxed">
-                                {{ $product->name }}
-                            </h3>
-                        </div>
-
-                        <div class="pt-4 border-t border-slate-100 mt-3 space-y-2">
-                            <!-- Satıcı & Puan -->
-                            <div class="flex items-center justify-between text-[11px] text-slate-500">
-                                <span class="truncate max-w-[120px] font-medium">{{ $product->seller->store_name }}</span>
-                                <div class="flex items-center gap-1 text-amber-500 font-bold">
-                                    <i class="fa-solid fa-star text-[10px]"></i>
-                                    <span class="text-slate-700">4.9</span>
-                                </div>
-                            </div>
-
-                            <!-- Fiyat -->
-                            <div class="flex items-baseline gap-2">
-                                @if($primaryVariant && $primaryVariant->discount_price)
-                                    <span class="text-base font-black text-indigo-600">
-                                        {{ number_format($primaryVariant->discount_price, 2, ',', '.') }} TL
-                                    </span>
-                                    <span class="text-xs text-slate-400 line-through">
-                                        {{ number_format($primaryVariant->price, 2, ',', '.') }} TL
-                                    </span>
-                                @elseif($primaryVariant)
-                                    <span class="text-base font-black text-slate-900">
-                                        {{ number_format($primaryVariant->price, 2, ',', '.') }} TL
-                                    </span>
-                                @endif
-                            </div>
-                        </div>
-
-                    </a>
+                    <x-product-card :product="$product" />
                 @endforeach
             </div>
         </section>
 
-        <!-- 4. Hafta 3: "Yeni Gelenler" Vitrini -->
-        <section class="space-y-4">
-            <div class="flex items-center justify-between">
-                <div>
-                    <div class="flex items-center gap-2 mb-1">
-                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-100 text-sky-800 uppercase">
-                            <i class="fa-solid fa-sparkles text-sky-600 me-1"></i> {{ __('Katalog Güncellemesi') }}
-                        </span>
-                    </div>
-                    <h2 class="text-xl font-black text-slate-900 tracking-tight">{{ __('Yeni Gelenler') }}</h2>
-                    <p class="text-xs text-slate-500">{{ __('Satıcılarımızın kataloğa yeni eklediği güncel ürünler') }}</p>
-                </div>
+        <!-- 4. "Yeni Gelenler" Ürün Vitrini -->
+        <section id="yeni-gelenler" class="space-y-3.5">
+            <div class="flex items-center justify-between border-b border-[#eeeeee] pb-2.5">
+                <h2 class="text-lg font-bold text-[#222222] tracking-tight">{{ __('Yeni Gelenler') }}</h2>
+                <a href="{{ route('search') }}" class="text-xs font-semibold text-[#f27a1a] hover:underline flex items-center gap-1">
+                    <span>{{ __('Tümünü Gör') }}</span>
+                    <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                </a>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3.5">
                 @foreach($newArrivals as $product)
-                    @php
-                        $primaryVariant = $product->variants->first();
-                        $productImage = $product->featured_image;
-                    @endphp
-                    <a href="{{ route('products.show', $product->slug) }}" 
-                       class="group bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs hover:shadow-xl hover:border-indigo-300 transition-all flex flex-col justify-between">
-                        
-                        <div>
-                            <!-- Ürün Görseli -->
-                            <div class="relative aspect-square rounded-xl bg-slate-50 overflow-hidden mb-3">
-                                <img src="{{ $productImage }}" 
-                                     alt="{{ $product->name }}" 
-                                     onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800&auto=format&fit=crop&q=80';"
-                                     class="w-full h-full object-contain p-2 group-hover:scale-105 transition-transform duration-300">
-                                
-                                <span class="absolute top-2 left-2 bg-indigo-600 text-white font-extrabold text-[10px] px-2 py-0.5 rounded-full shadow-xs">
-                                    {{ __('YENİ') }}
-                                </span>
-                            </div>
-
-                            <!-- Kategori & Başlık -->
-                            <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block mb-1">
-                                {{ __($product->category->name) }}
-                            </span>
-                            <h3 class="text-xs font-bold text-slate-900 group-hover:text-indigo-600 transition-colors line-clamp-2 leading-relaxed">
-                                {{ $product->name }}
-                            </h3>
-                        </div>
-
-                        <div class="pt-4 border-t border-slate-100 mt-3 space-y-2">
-                            <!-- Satıcı & Puan -->
-                            <div class="flex items-center justify-between text-[11px] text-slate-500">
-                                <span class="truncate max-w-[120px] font-medium">{{ $product->seller->store_name }}</span>
-                                <div class="flex items-center gap-1 text-amber-500 font-bold">
-                                    <i class="fa-solid fa-star text-[10px]"></i>
-                                    <span class="text-slate-700">5.0</span>
-                                </div>
-                            </div>
-
-                            <!-- Fiyat -->
-                            <div class="flex items-baseline gap-2">
-                                @if($primaryVariant && $primaryVariant->discount_price)
-                                    <span class="text-base font-black text-indigo-600">
-                                        {{ number_format($primaryVariant->discount_price, 2, ',', '.') }} TL
-                                    </span>
-                                    <span class="text-xs text-slate-400 line-through">
-                                        {{ number_format($primaryVariant->price, 2, ',', '.') }} TL
-                                    </span>
-                                @elseif($primaryVariant)
-                                    <span class="text-base font-black text-slate-900">
-                                        {{ number_format($primaryVariant->price, 2, ',', '.') }} TL
-                                    </span>
-                                @endif
-                            </div>
-                        </div>
-
-                    </a>
+                    <x-product-card :product="$product" :badge="__('Yeni')" />
                 @endforeach
             </div>
         </section>
 
-        <!-- 5. Güvenlik ve Alışveriş Garantileri -->
-        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-6">
-            <div class="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-xs flex items-center gap-4">
-                <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl shrink-0">
+        <!-- 5. Kompakt Güvenlik & Hizmet Şeridi -->
+        <section class="bg-white border border-[#e6e6e6] rounded-lg grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[#eeeeee]">
+            <div class="p-4 flex items-center gap-3">
+                <div class="w-9 h-9 rounded-md bg-orange-50 text-[#f27a1a] flex items-center justify-center text-sm shrink-0">
                     <i class="fa-solid fa-truck-fast"></i>
                 </div>
                 <div>
-                    <h4 class="font-bold text-sm text-slate-900">{{ __('Hızlı & Güvenli Teslimat') }}</h4>
-                    <p class="text-xs text-slate-500">{{ __('Satıcı bazında ayrıştırılmış kargo takibi') }}</p>
+                    <h4 class="font-bold text-xs text-[#222222]">{{ __('Hızlı & Güvenli Teslimat') }}</h4>
+                    <p class="text-[11px] text-[#767676]">{{ __('Mağaza bazlı kargo takibi') }}</p>
                 </div>
             </div>
 
-            <div class="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-xs flex items-center gap-4">
-                <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shrink-0">
+            <div class="p-4 flex items-center gap-3">
+                <div class="w-9 h-9 rounded-md bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm shrink-0">
                     <i class="fa-solid fa-shield-halved"></i>
                 </div>
                 <div>
-                    <h4 class="font-bold text-sm text-slate-900">{{ __('Onaylı Satıcı Mağazaları') }}</h4>
-                    <p class="text-xs text-slate-500">{{ __('Vergi ve kimlik kontrolünden geçmiş satıcılar') }}</p>
+                    <h4 class="font-bold text-xs text-[#222222]">{{ __('Onaylı Satıcı Mağazaları') }}</h4>
+                    <p class="text-[11px] text-[#767676]">{{ __('Kimlik ve vergi onaylı mağazalar') }}</p>
                 </div>
             </div>
 
-            <div class="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-xs flex items-center gap-4">
-                <div class="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-xl shrink-0">
+            <div class="p-4 flex items-center gap-3">
+                <div class="w-9 h-9 rounded-md bg-slate-100 text-[#333333] flex items-center justify-center text-sm shrink-0">
                     <i class="fa-solid fa-arrows-rotate"></i>
                 </div>
                 <div>
-                    <h4 class="font-bold text-sm text-slate-900">{{ __('14 Gün Kolay İade') }}</h4>
-                    <p class="text-xs text-slate-500">{{ __('Koşulsuz şartsız iade ve değişim güvencesi') }}</p>
+                    <h4 class="font-bold text-xs text-[#222222]">{{ __('14 Gün Kolay İade') }}</h4>
+                    <p class="text-[11px] text-[#767676]">{{ __('Yasal cayma hakkı güvencesi') }}</p>
                 </div>
             </div>
 
-            <div class="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-xs flex items-center gap-4">
-                <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl shrink-0">
+            <div class="p-4 flex items-center gap-3">
+                <div class="w-9 h-9 rounded-md bg-amber-50 text-amber-600 flex items-center justify-center text-sm shrink-0">
                     <i class="fa-solid fa-lock"></i>
                 </div>
                 <div>
-                    <h4 class="font-bold text-sm text-slate-900">{{ __('256-Bit SSL Ödeme') }}</h4>
-                    <p class="text-xs text-slate-500">{{ __('Tüm ödemeleriniz 3D Secure ile korunur') }}</p>
+                    <h4 class="font-bold text-xs text-[#222222]">{{ __('256-Bit SSL Ödeme') }}</h4>
+                    <p class="text-[11px] text-[#767676]">{{ __('3D Secure korumalı ödeme') }}</p>
                 </div>
             </div>
         </section>
