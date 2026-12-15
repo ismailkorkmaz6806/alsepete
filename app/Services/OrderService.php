@@ -126,14 +126,19 @@ class OrderService
             foreach ($cartData['groups'] as $group) {
                 $sellerId = $group['seller']['id'];
 
-                // Kategori bazlı komisyon hesaplama
+                // Kategori bazlı komisyon hesaplama (CommissionService)
+                $commissionService = app(CommissionService::class);
                 $commissionAmount = 0.00;
                 foreach ($group['items'] as $item) {
                     $variant = $lockedVariants->get($item->variant_id);
-                    $catCommission = (float) ($variant->product->category->commission_rate ?? 10.00);
                     $itemPrice = (float) ($variant->final_price ?? $variant->price);
-                    $lineTotal = $itemPrice * $item->quantity;
-                    $commissionAmount += round($lineTotal * ($catCommission / 100), 2);
+                    $calc = $commissionService->calculateLine(
+                        $itemPrice,
+                        (int) $item->quantity,
+                        $variant->product?->category,
+                        $variant->product?->seller
+                    );
+                    $commissionAmount = round($commissionAmount + $calc['commission_amount'], 2);
                 }
 
                 $subOrder = SubOrder::create([

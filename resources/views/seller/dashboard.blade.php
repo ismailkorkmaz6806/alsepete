@@ -32,6 +32,11 @@
                     <span>{{ __('İade Talepleri') }}</span>
                 </a>
 
+                <a href="{{ route('seller.reports.index') }}" class="inline-flex items-center gap-2 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-sm transition-all">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>{{ __('Hakediş & Raporlar') }}</span>
+                </a>
+
                 <a href="{{ route('seller.products.index') }}" class="inline-flex items-center gap-2 px-3.5 py-2 bg-white border border-slate-200 text-slate-700 hover:text-indigo-600 font-bold text-xs rounded-xl shadow-xs transition-all">
                     <i class="fa-solid fa-boxes-stacked"></i>
                     <span>{{ __('Ürün Yönetimi') }}</span>

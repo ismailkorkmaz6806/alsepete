@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\Admin\SellerManagementController;
 use App\Http\Controllers\CategoryShowController;
 use App\Http\Controllers\NotificationController;
@@ -13,6 +14,7 @@ use App\Http\Controllers\SearchController;
 use App\Http\Controllers\Seller\OrderController as SellerOrderController;
 use App\Http\Controllers\Seller\ProductController;
 use App\Http\Controllers\Seller\QuestionController as SellerQuestionController;
+use App\Http\Controllers\Seller\ReportController as SellerReportController;
 use App\Http\Controllers\Seller\ReturnController as SellerReturnController;
 use App\Http\Controllers\SellerApplicationController;
 use App\Http\Controllers\StoreShowController;
@@ -116,6 +118,9 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/saticilar', [SellerManagementController::class, 'index'])->name('sellers.index');
     Route::post('/saticilar/{seller}/onayla', [SellerManagementController::class, 'approve'])->name('sellers.approve');
     Route::post('/saticilar/{seller}/reddet', [SellerManagementController::class, 'reject'])->name('sellers.reject');
+
+    // Hafta 8: Admin Sipariş Excel/CSV Çıktısı
+    Route::get('/siparisler/export', [AdminReportController::class, 'exportOrders'])->name('orders.export');
 });
 
 // Satici Paneli Rotalari
@@ -138,14 +143,18 @@ Route::middleware(['auth', 'seller.approved'])->prefix('satici')->name('seller.'
     Route::get('/sorular', [SellerQuestionController::class, 'index'])->name('questions.index');
     Route::put('/sorular/{question}', [SellerQuestionController::class, 'update'])->name('questions.update');
 
-    // Hafta 7: Satıcı Sipariş & Kargo Yönetimi
+    // Hafta 7 & 8: Satıcı Sipariş, Kargo & Excel/CSV Export
     Route::get('/siparisler', [SellerOrderController::class, 'index'])->name('orders.index');
+    Route::get('/siparisler/export', [SellerReportController::class, 'exportOrders'])->name('orders.export');
     Route::get('/siparisler/{subOrder}', [SellerOrderController::class, 'show'])->name('orders.show');
     Route::patch('/siparisler/{subOrder}/durum', [SellerOrderController::class, 'updateStatus'])->name('orders.status');
 
     // Hafta 7: Satıcı İade Talebi Yönetimi
     Route::get('/iadeler', [SellerReturnController::class, 'index'])->name('returns.index');
     Route::patch('/iadeler/{return}', [SellerReturnController::class, 'update'])->name('returns.update');
+
+    // Hafta 8: Satıcı Hakediş & Komisyon Raporları
+    Route::get('/raporlar', [SellerReportController::class, 'index'])->name('reports.index');
 });
 
 Route::middleware('auth')->group(function () {

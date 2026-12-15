@@ -147,6 +147,9 @@
                                 <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2 px-4 py-2 font-bold text-amber-700 hover:bg-amber-100 transition-colors">
                                     <i class="fa-solid fa-shield-halved w-4 text-amber-600"></i> {{ __('Admin Yönetim Paneli') }}
                                 </a>
+                                <a href="{{ url('/yonetim') }}" class="flex items-center gap-2 px-4 py-2 font-bold text-indigo-700 hover:bg-amber-100 transition-colors pl-8">
+                                    <i class="fa-solid fa-sliders w-4 text-indigo-600"></i> {{ __('Filament Admin Paneli') }}
+                                </a>
                                 <a href="{{ route('admin.categories.index') }}" class="flex items-center gap-2 px-4 py-2 text-slate-700 hover:bg-amber-100 hover:text-amber-800 transition-colors pl-8">
                                     <i class="fa-solid fa-layer-group w-4 text-slate-400"></i> {{ __('Kategori Yönetimi') }}
                                 </a>
@@ -163,6 +166,9 @@
                                 </a>
                                 <a href="{{ route('seller.returns.index') }}" class="flex items-center gap-2 px-4 py-2 text-slate-700 hover:bg-emerald-100 hover:text-emerald-800 transition-colors pl-8">
                                     <i class="fa-solid fa-rotate-left w-4 text-emerald-600"></i> {{ __('İade Talepleri') }}
+                                </a>
+                                <a href="{{ route('seller.reports.index') }}" class="flex items-center gap-2 px-4 py-2 text-slate-700 hover:bg-emerald-100 hover:text-emerald-800 transition-colors pl-8">
+                                    <i class="fa-solid fa-chart-line w-4 text-emerald-600"></i> {{ __('Hakediş & Raporlar') }}
                                 </a>
                             </div>
                         @endif
