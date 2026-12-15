@@ -5,10 +5,10 @@ Amazon ve Hepsiburada iş modeline dayalı; modern, yüksek performanslı ve tam
 [![Laravel Version](https://img.shields.io/badge/Laravel-11%20%2F%2012-red?logo=laravel)](https://laravel.com)
 [![PHP Version](https://img.shields.io/badge/PHP-8.2%20%2F%208.3-blue?logo=php)](https://php.net)
 [![Livewire 3](https://img.shields.io/badge/Livewire-3.x-fb70a9?logo=livewire)](https://livewire.laravel.com)
-[![Tests](https://img.shields.io/badge/Tests-116%20Passing%20(412%20Assertions)-brightgreen?logo=pest)](https://pestphp.com)
+[![Tests](https://img.shields.io/badge/Tests-126%20Passing%20(463%20Assertions)-brightgreen?logo=pest)](https://pestphp.com)
 [![Code Style](https://img.shields.io/badge/Code%20Style-PSR--12%20(Pint)-success)](https://laravel.com/docs/pint)
 [![AI Engine](https://img.shields.io/badge/AI-Google%20Gemini%203.5-orange?logo=google)](https://ai.google.dev)
-[![Release](https://img.shields.io/badge/Release-v0.7%20(Hafta%207%3A%20Sipari%C5%9F%20Y%C3%B6netimi%2C%20Kargo%2C%20%C4%B0ade%20ve%20Yorumlar)-indigo)](https://github.com/ismailkorkmaz6806/alsepete)
+[![Release](https://img.shields.io/badge/Release-v0.8%20(Hafta%208%3A%20Filament%20Admin%20Paneli%20ve%20Raporlar)-indigo)](https://github.com/ismailkorkmaz6806/alsepete)
 
 ---
 
@@ -21,6 +21,36 @@ Amazon ve Hepsiburada iş modeline dayalı; modern, yüksek performanslı ve tam
   1. **Hassas Para:** Fiyatlar `decimal(10,2)` olarak saklanır (asla float kullanılmaz).
   2. **Snapshot Güvenliği:** Sipariş anındaki ürün adı, fiyat ve teslimat adresi sipariş tablolarına kopyalanır (`snapshot`).
   3. **Stok Güvenliği:** Stok `product_variants` tablosundadır ve `DB::transaction` + `lockForUpdate()` ile yarış koşullarına (race condition) karşı korunur.
+
+---
+
+## 🌟 Hafta 8 (v0.8) Teslim Edilen Modüller & Kabul Kriterleri
+
+Hafta 8 şartnamesi ve Kanban yol haritasında yer alan **Filament Admin Paneli, Komisyon Motoru ve Finansal Raporlar** eksiksiz tamamlanmıştır:
+
+### 1. Filament v3 Admin Paneli & Kaynaklar (`/yonetim`)
+- **Kurulum & Yetkilendirme:** `FilamentUser` arayüzü ile yalnızca `admin` rolüne sahip kullanıcılar `/yonetim` paneline erişebilir (müşteri ve satıcılar `403 Forbidden` alır).
+- **Filament Resources:** `SellerResource`, `CategoryResource`, `ProductResource`, `OrderResource` ve `UserResource` kaynakları arama, filtreleme ve rozet destekli tablolarla tanımlanmıştır.
+
+### 2. Satıcı Başvuru Onay/Red Ekranı & E-Posta Bildirimi (`SellerApplicationStatusMail`)
+- Hem Filament `SellerResource` üzerinden hem de `/admin/saticilar` panelinden bekleyen satıcı başvuruları onaylanabilir veya gerekçe girilerek reddedilebilir.
+- Onay/red işleminde satıcı adayına otomatik HTML bilgilendirme e-postası gönderilir ve onaylanan kullanıcıya `seller` rolü tanımlanır.
+
+### 3. Kategori Bazlı Komisyon Hesaplama Motoru & Birim Testleri (`CommissionService`)
+- **Hiyerarşik Oran Çözümleme:** Alt kategori oranı ➔ Üst kategori oranı ➔ Satıcı özel oranı ➔ Varsayılan `%10.00` kuralı ile iki ondalık hassasiyetli hesaplama.
+- `OrderService` bu motora entegre edilmiş ve `tests/Unit/CommissionCalculationTest.php` altında **6 adet birim test** ile güvence altına alınmıştır.
+
+### 4. Admin Dashboard Grafikleri & KPI Widget'ları
+- **Filament Widget'ları:** `MarketplaceStatsOverview` (Toplam Ciro, Toplam Sipariş, Platform Komisyonu, Bekleyen Satıcılar), `RevenueOrdersChart` (Son 7 Günlük Ciro & Sipariş grafiği) ve `TopSellingProductsChart` (En Çok Satan Ürünler bar grafiği).
+- `/admin` ana paneline canlı finansal özet kartları ve en çok satan ürünler bölümü eklenmiştir.
+
+### 5. Satıcı Dashboard: Hakediş ve Komisyon Raporları (`/satici/raporlar`)
+- Tarih aralığı filtreli **Brüt Satış Cirosu**, **Platform Komisyon Kesintisi**, **Toplam Net Hakediş** ve **Bekleyen Hakediş** KPI kartları.
+- Kategori bazlı komisyon dağılım tablosu, sipariş bazlı hakediş dökümü ve geçmiş hakediş ödemeleri (`seller_payouts`).
+
+### 6. Siparişlerin Excel / CSV Çıktısı (`OrderExportService`)
+- UTF-8 BOM destekli (Türkçe karakter uyumlu) Excel/CSV dışa aktarım servisi.
+- Admin tüm siparişleri `/admin/siparisler/export` veya Filament `OrderResource` üzerinden; satıcılar ise yalnızca kendi mağazalarına ait siparişleri `/satici/siparisler/export` üzerinden indirebilir.
 
 ---
 

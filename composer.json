@@ -3,10 +3,16 @@
     "name": "alsepete/marketplace",
     "type": "project",
     "description": "AlSepete - Cok Saticili E-Ticaret Pazaryeri Platformu",
-    "keywords": ["laravel", "marketplace", "ecommerce", "livewire"],
+    "keywords": [
+        "laravel",
+        "marketplace",
+        "ecommerce",
+        "livewire"
+    ],
     "license": "MIT",
     "require": {
         "php": "^8.2|^8.3",
+        "filament/filament": "^3.3",
         "laravel/framework": "^11.0|^12.0|^13.0",
         "laravel/tinker": "^2.9",
         "livewire/livewire": "^3.5",
@@ -38,7 +44,8 @@
     "scripts": {
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
-            "@php artisan package:discover --ansi"
+            "@php artisan package:discover --ansi",
+            "@php artisan filament:upgrade"
         ],
         "post-update-cmd": [
             "@php artisan vendor:publish --tag=laravel-assets --ansi --force"
