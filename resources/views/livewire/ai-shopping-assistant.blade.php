@@ -14,16 +14,39 @@
     "
     class="relative">
 
-    <!-- FLOATING LAUNCHER (Minimal Support Chat Button) -->
-    <div class="fixed bottom-5 right-5 z-50 flex flex-col items-end">
+    <!-- FLOATING LAUNCHER (3D Robot Mascot) -->
+    <div class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 flex flex-col items-end pointer-events-none">
+        
+        <!-- Konuşma Balonu -->
+        <div 
+            x-show="!isOpen" 
+            x-transition:enter="transition ease-out duration-300 transform"
+            x-transition:enter-start="opacity-0 translate-y-2"
+            x-transition:enter-end="opacity-100 translate-y-0"
+            class="pointer-events-auto mb-1 mr-2 bg-white px-3 py-1.5 rounded-lg shadow-md border border-slate-200 text-slate-800 text-xs font-semibold flex items-center gap-1.5 cursor-pointer select-none"
+            @click="isOpen = true; scrollToBottom();">
+            <span>{{ __('Size nasıl yardımcı olabilirim?') }}</span>
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        </div>
+
+        <!-- 3D Robot Maskot Butonu -->
         <button 
             type="button"
             @click="isOpen = !isOpen; if(isOpen) scrollToBottom();"
-            class="inline-flex items-center gap-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-4 py-3 rounded-full shadow-lg border border-slate-700/60 transition-all cursor-pointer focus:outline-none"
+            class="pointer-events-auto group relative flex flex-col items-center justify-center p-1 transition-transform duration-200 hover:scale-105 active:scale-95 cursor-pointer focus:outline-none"
             title="{{ __('AlSepete AI Asistanı') }}">
-            <i class="fa-solid fa-headset text-orange-400 text-sm"></i>
-            <span>{{ __('AI Asistanı') }}</span>
-            <i class="fa-solid fa-chevron-up text-[10px] text-slate-400 transition-transform duration-200" :class="isOpen ? 'rotate-180' : ''"></i>
+
+            <img 
+                src="{{ asset('images/ai-robot-mascot.png') }}" 
+                alt="{{ __('AI Asistanı') }}" 
+                class="relative h-20 sm:h-24 w-auto object-contain drop-shadow-lg transition-transform duration-200 group-hover:-translate-y-1 select-none"
+            />
+
+            <div class="mt-0.5 bg-slate-900 text-white text-[11px] font-semibold px-3 py-0.5 rounded-full shadow-md border border-slate-700 whitespace-nowrap flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#f27a1a]"></span>
+                <span>{{ __('AI Asistanı') }}</span>
+                <i class="fa-solid fa-chevron-up text-[9px] text-slate-400 transition-transform duration-200" :class="isOpen ? 'rotate-180' : ''"></i>
+            </div>
         </button>
     </div>
 
@@ -37,17 +60,18 @@
         x-transition:leave-start="opacity-100 translate-y-0 scale-100"
         x-transition:leave-end="opacity-0 translate-y-4 scale-95"
         x-cloak
-        class="fixed bottom-20 right-5 w-[92vw] sm:w-[400px] h-[540px] max-h-[78vh] bg-white rounded-2xl shadow-xl border border-slate-200 flex flex-col z-50 overflow-hidden">
+        class="fixed bottom-28 right-4 sm:right-6 w-[92vw] sm:w-[400px] h-[540px] max-h-[78vh] bg-white rounded-xl shadow-2xl border border-slate-200 flex flex-col z-50 overflow-hidden">
 
         <!-- HEADER -->
-        <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between">
+        <div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between">
             <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-full bg-orange-600/20 text-orange-400 flex items-center justify-center shrink-0">
-                    <i class="fa-solid fa-headset text-sm"></i>
+                <div class="relative w-10 h-10 shrink-0 flex items-center justify-center">
+                    <img src="{{ asset('images/ai-robot-mascot.png') }}" alt="AlSepete AI Robot" class="w-full h-full object-contain">
+                    <span class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 border-2 border-slate-900 rounded-full"></span>
                 </div>
                 <div>
                     <h3 class="font-bold text-white text-sm leading-snug">
-                        {{ __('AlSepete Destek') }}
+                        {{ __('AlSepete Asistanı') }}
                     </h3>
                     <p class="text-[11px] text-slate-400 font-medium">
                         {{ __('Alışveriş Danışmanı') }}

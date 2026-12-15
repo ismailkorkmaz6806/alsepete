@@ -24,14 +24,14 @@
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="bg-[#f5f5f7] text-slate-800 min-h-screen antialiased flex flex-col selection:bg-orange-500 selection:text-white">
+    <body class="bg-[#fafafa] text-[#333333] min-h-screen antialiased flex flex-col selection:bg-[#f27a1a] selection:text-white">
         <!-- Common Header & Mega Menu -->
         @include('layouts.navigation')
 
         <!-- Page Heading -->
         @isset($header)
-            <header class="bg-white border-b border-slate-200">
-                <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+            <header class="bg-white border-b border-[#eeeeee]">
+                <div class="max-w-[1280px] mx-auto py-4 px-4 sm:px-6 lg:px-8">
                     {{ $header }}
                 </div>
             </header>
