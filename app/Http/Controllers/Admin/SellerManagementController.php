@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Mail\SellerApplicationStatusMail;
 use App\Models\Seller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\View\View;
 
 class SellerManagementController extends Controller
@@ -29,17 +31,27 @@ class SellerManagementController extends Controller
     {
         $seller->update(['status' => 'onayli']);
 
-        if ($seller->user && ! $seller->user->hasRole('seller')) {
-            $seller->user->assignRole('seller');
+        if ($seller->user) {
+            if (! $seller->user->hasRole('seller')) {
+                $seller->user->assignRole('seller');
+            }
+
+            Mail::to($seller->user->email)->send(new SellerApplicationStatusMail($seller, 'onayli'));
         }
 
-        return redirect()->back()->with('success', "{$seller->store_name} mağaza başvurusu başarıyla onaylandı ve satıcı paneli erişimi açıldı.");
+        return redirect()->back()->with('success', "{$seller->store_name} mağaza başvurusu başarıyla onaylandı, satıcı paneli erişimi açıldı ve onay e-postası gönderildi.");
     }
 
-    public function reject(Seller $seller): RedirectResponse
+    public function reject(Request $request, Seller $seller): RedirectResponse
     {
         $seller->update(['status' => 'reddedildi']);
 
-        return redirect()->back()->with('info', "{$seller->store_name} mağaza başvurusu reddedildi.");
+        if ($seller->user) {
+            Mail::to($seller->user->email)->send(
+                new SellerApplicationStatusMail($seller, 'reddedildi', $request->input('reason'))
+            );
+        }
+
+        return redirect()->back()->with('info', "{$seller->store_name} mağaza başvurusu reddedildi ve bilgilendirme e-postası gönderildi.");
     }
 }

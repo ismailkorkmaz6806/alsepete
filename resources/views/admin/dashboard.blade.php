@@ -11,7 +11,17 @@
                 </h2>
             </div>
 
-            <div class="flex items-center gap-3">
+            <div class="flex flex-wrap items-center gap-3">
+                <a href="{{ url('/yonetim') }}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl shadow-md transition-all">
+                    <i class="fa-solid fa-sliders text-amber-400"></i>
+                    <span>{{ __('Filament Admin Paneli') }}</span>
+                </a>
+
+                <a href="{{ route('admin.orders.export') }}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-sm transition-all">
+                    <i class="fa-solid fa-file-csv"></i>
+                    <span>{{ __('Siparişleri CSV İndir') }}</span>
+                </a>
+
                 <a href="{{ route('admin.sellers.index') }}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 text-slate-700 hover:text-indigo-600 font-bold text-xs rounded-xl shadow-xs transition-all">
                     <i class="fa-solid fa-users-gear text-indigo-600"></i>
                     <span>{{ __('Satıcı Başvuruları') }}</span>
@@ -91,6 +101,51 @@
                     {{ \App\Models\Product::count() }}
                 </div>
                 <span class="text-[11px] text-slate-400 mt-1 block">{{ __('Hafta 1 Seed Verileri') }}</span>
+            </div>
+        </div>
+
+        <!-- Finansal Özet & En Çok Satanlar (Hafta 8) -->
+        @php
+            $totalRevenue = (float) \App\Models\Order::where('payment_status', 'odendi')->sum('total');
+            $totalOrdersCount = \App\Models\Order::count();
+            $totalCommissionRevenue = (float) \App\Models\SubOrder::whereNotIn('status', ['iptal', 'iade'])->sum('commission_amount');
+            $topProducts = \App\Models\OrderItem::select('product_name', \Illuminate\Support\Facades\DB::raw('SUM(quantity) as total_qty'), \Illuminate\Support\Facades\DB::raw('SUM(price * quantity) as total_sales'))
+                ->groupBy('product_name')
+                ->orderByDesc('total_qty')
+                ->limit(5)
+                ->get();
+        @endphp
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-gradient-to-br from-indigo-600 to-violet-600 text-white rounded-2xl p-5 shadow-md">
+                <div class="text-xs font-bold opacity-80 mb-1">{{ __('Toplam Platform Cirosu') }}</div>
+                <div class="text-2xl font-black">{{ number_format($totalRevenue, 2, ',', '.') }} TL</div>
+                <div class="text-[11px] opacity-80 mt-1">{{ $totalOrdersCount }} sipariş</div>
+            </div>
+
+            <div class="bg-gradient-to-br from-emerald-600 to-teal-600 text-white rounded-2xl p-5 shadow-md">
+                <div class="text-xs font-bold opacity-80 mb-1">{{ __('Toplam Komisyon Geliri') }}</div>
+                <div class="text-2xl font-black">{{ number_format($totalCommissionRevenue, 2, ',', '.') }} TL</div>
+                <div class="text-[11px] opacity-80 mt-1">{{ __('Kategori bazlı net platform payı') }}</div>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs">
+                <div class="text-xs font-extrabold text-slate-900 mb-2 flex items-center justify-between">
+                    <span><i class="fa-solid fa-fire text-amber-500 mr-1"></i> {{ __('En Çok Satan Ürünler') }}</span>
+                    <a href="{{ url('/yonetim') }}" class="text-[11px] text-indigo-600 hover:underline">{{ __('Grafikler') }} &rarr;</a>
+                </div>
+                @if($topProducts->isEmpty())
+                    <p class="text-xs text-slate-400">{{ __('Henüz satış verisi yok.') }}</p>
+                @else
+                    <div class="space-y-1.5 text-xs">
+                        @foreach($topProducts as $tp)
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="truncate text-slate-700 font-medium">{{ $tp->product_name }}</span>
+                                <span class="shrink-0 font-black text-indigo-600">{{ $tp->total_qty }} adet</span>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
             </div>
         </div>
 

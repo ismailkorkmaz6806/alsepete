@@ -15,6 +15,9 @@
             </div>
 
             <div class="flex items-center gap-2">
+                <a href="{{ route('seller.orders.export', ['status' => request('status')]) }}" class="inline-flex items-center gap-1.5 px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-xs transition-colors">
+                    <i class="fa-solid fa-file-csv"></i> {{ __('Excel / CSV İndir') }}
+                </a>
                 <a href="{{ route('seller.dashboard') }}" class="inline-flex items-center gap-1.5 px-3 py-2 bg-white border border-slate-200 text-slate-700 hover:text-indigo-600 text-xs font-bold rounded-xl shadow-xs transition-colors">
                     <i class="fa-solid fa-arrow-left"></i> {{ __('Satıcı Paneli') }}
                 </a>

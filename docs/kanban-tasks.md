@@ -66,13 +66,13 @@ Bu dosyadaki görevleri GitHub reponuzda **Projects -> New Project -> Board (Kan
 - [x] 14 günlük iade talep sistemi
 - [x] Yalnızca teslim edilen ürünü alan müşterilerin puan ve yorum yazabilmesi
 
-### Sütun 8: Hafta 8 (Filament Admin Paneli ve Raporlar)
-- [ ] Filament admin paneli kurulumu ve kaynakların (Resources) tanımlanması
-- [ ] Satıcı başvuru onay/red ekranı ve e-posta bildirimi
-- [ ] Kategori bazlı komisyon hesaplama motoru ve birim testleri
-- [ ] Admin dashboard: Ciro, sipariş sayısı, en çok satanlar grafikleri
-- [ ] Satıcı dashboard: Hakediş ve komisyon raporları
-- [ ] Siparişlerin Excel/CSV çıktısı
+### Sütun 8: Hafta 8 (Filament Admin Paneli ve Raporlar) [DONE]
+- [x] Filament admin paneli kurulumu ve kaynakların (Resources) tanımlanması
+- [x] Satıcı başvuru onay/red ekranı ve e-posta bildirimi
+- [x] Kategori bazlı komisyon hesaplama motoru ve birim testleri
+- [x] Admin dashboard: Ciro, sipariş sayısı, en çok satanlar grafikleri
+- [x] Satıcı dashboard: Hakediş ve komisyon raporları
+- [x] Siparişlerin Excel/CSV çıktısı
 
 ### Sütun 9: Hafta 9 (REST API, Performans ve Gelişmiş Arama)
 - [ ] Laravel Sanctum ile API kimlik doğrulama (/api/v1/auth/login)
