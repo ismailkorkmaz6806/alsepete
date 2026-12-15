@@ -12,26 +12,26 @@
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
         
         @livewireStyles
 
         <style>
-            body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+            body { font-family: 'Plus Jakarta Sans', sans-serif; }
             [x-cloak] { display: none !important; }
         </style>
 
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="bg-[#fafafa] text-[#333333] min-h-screen antialiased flex flex-col selection:bg-[#f27a1a] selection:text-white">
+    <body class="bg-slate-50 text-slate-800 min-h-screen antialiased flex flex-col selection:bg-indigo-600 selection:text-white">
         <!-- Common Header & Mega Menu -->
         @include('layouts.navigation')
 
         <!-- Page Heading -->
         @isset($header)
-            <header class="bg-white border-b border-[#eeeeee]">
-                <div class="max-w-[1280px] mx-auto py-4 px-4 sm:px-6 lg:px-8">
+            <header class="bg-white border-b border-slate-200">
+                <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
                     {{ $header }}
                 </div>
             </header>

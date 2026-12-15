@@ -87,8 +87,13 @@
         <div id="sorular" class="scroll-mt-24 bg-white rounded-3xl border border-slate-200/80 shadow-xs p-6 lg:p-8 space-y-6">
             <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-100 pb-5">
                 <div>
-                    <h3 class="text-lg font-bold text-slate-900 tracking-tight flex items-center gap-2">
-                        <i class="fa-solid fa-comments text-slate-500"></i>
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">
+                            <i class="fa-solid fa-award text-[10px] me-1"></i> {{ __('Hafta 3 Bonus Özellik') }}
+                        </span>
+                    </div>
+                    <h3 class="text-xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+                        <i class="fa-solid fa-messages-question text-indigo-600"></i>
                         {{ __('Sorduğum Sorular ve Satıcı Yanıtları') }}
                     </h3>
                     <p class="text-xs text-slate-500 mt-1">
