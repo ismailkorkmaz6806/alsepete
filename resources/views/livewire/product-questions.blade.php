@@ -2,13 +2,8 @@
     
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-100 pb-6">
         <div>
-            <div class="flex items-center gap-2 mb-1">
-                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
-                    <i class="fa-solid fa-award text-[10px] me-1"></i> {{ __('Bonus Özellik (+2 Puan)') }}
-                </span>
-            </div>
-            <h3 class="text-xl font-black text-slate-900 tracking-tight flex items-center gap-2">
-                <i class="fa-solid fa-comments text-indigo-600"></i>
+            <h3 class="text-lg font-bold text-slate-900 tracking-tight flex items-center gap-2">
+                <i class="fa-solid fa-comments text-slate-500"></i>
                 {{ __('Satıcıya Soru Sor & Cevaplar') }}
             </h3>
             <p class="text-xs text-slate-500 mt-1">

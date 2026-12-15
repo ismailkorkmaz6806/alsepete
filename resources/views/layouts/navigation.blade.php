@@ -1,38 +1,38 @@
 <div x-data="{ mobileMenuOpen: false, megaMenuOpen: false, activeCatId: null, userMenuOpen: false, langMenuOpen: false }" class="bg-white border-b border-slate-200 sticky top-0 z-50">
     <!-- 1. Üst Bilgi Çubuğu (Top Bar) -->
-    <div class="border-b border-slate-100 bg-slate-50 text-[11px] py-1.5 px-4 text-slate-500">
+    <div class="border-b border-slate-200/80 bg-slate-50 text-[11px] py-1.5 px-4 text-slate-600">
         <div class="max-w-7xl mx-auto flex justify-between items-center">
-            <div class="flex items-center space-x-6">
-                <span class="flex items-center gap-1.5 font-medium text-slate-700">
-                    <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <div class="flex items-center space-x-5">
+                <span class="flex items-center gap-1.5 font-medium text-slate-600">
+                    <i class="fa-solid fa-shield-halved text-slate-400 text-[11px]"></i>
                     {{ __('Onaylı Mağazalar & Orijinal Ürünler') }}
                 </span>
-                <a href="{{ route('orders.index') }}" class="hidden sm:inline-flex items-center text-slate-500 hover:text-indigo-600 transition-colors">
-                    <i class="fa-solid fa-truck-fast text-indigo-500 mr-1.5"></i> {{ __('Çoklu Satıcı Kargo Takibi') }}
+                <a href="{{ route('orders.index') }}" class="hidden sm:inline-flex items-center text-slate-600 hover:text-orange-600 transition-colors">
+                    <i class="fa-solid fa-truck text-slate-400 mr-1.5"></i> {{ __('Sipariş & Kargo Takibi') }}
                 </a>
             </div>
 
             <div class="flex items-center space-x-4">
-                <a href="{{ route('seller.apply') }}" class="hover:text-indigo-600 transition-colors flex items-center gap-1.5 font-semibold text-indigo-600">
-                    <i class="fa-solid fa-store text-[11px]"></i> {{ __("AlSepete'de Satıcı Ol") }}
+                <a href="{{ route('seller.apply') }}" class="hover:text-orange-600 transition-colors flex items-center gap-1.5 font-semibold text-slate-700">
+                    <i class="fa-solid fa-store text-[11px] text-orange-600"></i> {{ __("AlSepete'de Satıcı Ol") }}
                 </a>
                 <span class="text-slate-300">|</span>
                 
                 <!-- Dil Seçici (Language Switcher TR / EN) -->
                 <div class="relative">
-                    <button @click="langMenuOpen = !langMenuOpen" @click.away="langMenuOpen = false" class="flex items-center gap-1.5 font-bold text-slate-700 hover:text-indigo-600 focus:outline-none bg-white px-2 py-0.5 rounded border border-slate-200 text-xs shadow-xs">
-                        <i class="fa-solid fa-globe text-indigo-600 text-[11px]"></i>
+                    <button @click="langMenuOpen = !langMenuOpen" @click.away="langMenuOpen = false" class="flex items-center gap-1.5 font-semibold text-slate-700 hover:text-orange-600 focus:outline-none bg-white px-2 py-0.5 rounded border border-slate-200 text-xs">
+                        <i class="fa-solid fa-globe text-slate-400 text-[11px]"></i>
                         <span>{{ strtoupper(app()->getLocale()) }}</span>
                         <i class="fa-solid fa-chevron-down text-[8px] text-slate-400"></i>
                     </button>
-                    <div x-show="langMenuOpen" x-cloak class="absolute right-0 mt-1.5 w-28 bg-white border border-slate-200 rounded-xl shadow-xl py-1 z-50 text-xs">
-                        <a href="{{ route('locale.switch', 'tr') }}" class="flex items-center justify-between px-3 py-1.5 hover:bg-indigo-50 hover:text-indigo-600 transition-colors {{ app()->getLocale() === 'tr' ? 'font-bold text-indigo-600 bg-indigo-50/50' : 'text-slate-700' }}">
-                            <span>🇹🇷 Türkçe</span>
-                            @if(app()->getLocale() === 'tr') <i class="fa-solid fa-check text-[10px] text-indigo-600"></i> @endif
+                    <div x-show="langMenuOpen" x-cloak class="absolute right-0 mt-1.5 w-28 bg-white border border-slate-200 rounded-lg shadow-lg py-1 z-50 text-xs">
+                        <a href="{{ route('locale.switch', 'tr') }}" class="flex items-center justify-between px-3 py-1.5 hover:bg-slate-50 hover:text-orange-600 transition-colors {{ app()->getLocale() === 'tr' ? 'font-bold text-orange-600 bg-orange-50/50' : 'text-slate-700' }}">
+                            <span>Türkçe</span>
+                            @if(app()->getLocale() === 'tr') <i class="fa-solid fa-check text-[10px] text-orange-600"></i> @endif
                         </a>
-                        <a href="{{ route('locale.switch', 'en') }}" class="flex items-center justify-between px-3 py-1.5 hover:bg-indigo-50 hover:text-indigo-600 transition-colors {{ app()->getLocale() === 'en' ? 'font-bold text-indigo-600 bg-indigo-50/50' : 'text-slate-700' }}">
-                            <span>🇬🇧 English</span>
-                            @if(app()->getLocale() === 'en') <i class="fa-solid fa-check text-[10px] text-indigo-600"></i> @endif
+                        <a href="{{ route('locale.switch', 'en') }}" class="flex items-center justify-between px-3 py-1.5 hover:bg-slate-50 hover:text-orange-600 transition-colors {{ app()->getLocale() === 'en' ? 'font-bold text-orange-600 bg-orange-50/50' : 'text-slate-700' }}">
+                            <span>English</span>
+                            @if(app()->getLocale() === 'en') <i class="fa-solid fa-check text-[10px] text-orange-600"></i> @endif
                         </a>
                     </div>
                 </div>
@@ -44,14 +44,14 @@
     <header class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-4 md:gap-8">
         <!-- Logo -->
         <a href="{{ route('home') }}" class="flex items-center gap-2.5 shrink-0 group">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-violet-600 flex items-center justify-center text-white text-lg font-black shadow-md shadow-indigo-500/20 group-hover:scale-105 transition-transform">
-                <i class="fa-solid fa-basket-shopping text-base"></i>
+            <div class="w-9 h-9 rounded-lg bg-orange-600 flex items-center justify-center text-white text-base font-bold">
+                <i class="fa-solid fa-bag-shopping"></i>
             </div>
             <div class="flex flex-col">
-                <span class="text-xl sm:text-2xl font-black tracking-tight text-slate-900 flex items-center leading-none">
-                    Al<span class="bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">Sepete</span>
+                <span class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 flex items-center leading-none">
+                    Al<span class="text-orange-600">Sepete</span>
                 </span>
-                <span class="text-[9px] uppercase tracking-widest font-bold text-slate-400 mt-0.5">{{ __('Çok Satıcılı Alışveriş') }}</span>
+                <span class="text-[10px] text-slate-400 font-medium mt-0.5">{{ __('Online Alışveriş') }}</span>
             </div>
         </a>
 
@@ -87,14 +87,14 @@
                     <a href="{{ route('login') }}" class="text-xs font-semibold text-slate-700 hover:text-indigo-600 px-3 py-2 rounded-xl hover:bg-slate-100 transition-colors">
                         {{ __('Giriş Yap') }}
                     </a>
-                    <a href="{{ route('register') }}" class="text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 rounded-xl transition-colors shadow-sm">
+                    <a href="{{ route('register') }}" class="text-xs font-semibold bg-orange-600 hover:bg-orange-700 text-white px-3.5 py-2 rounded-lg transition-colors">
                         {{ __('Kayıt Ol') }}
                     </a>
                 </div>
             @else
                 <div class="relative">
-                    <button @click="userMenuOpen = !userMenuOpen" @click.away="userMenuOpen = false" class="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-slate-100 text-slate-700 hover:text-indigo-600 transition-colors focus:outline-none">
-                        <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-indigo-600 to-violet-600 text-white flex items-center justify-center font-bold text-xs shadow-sm">
+                    <button @click="userMenuOpen = !userMenuOpen" @click.away="userMenuOpen = false" class="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 hover:text-orange-600 transition-colors focus:outline-none">
+                        <div class="w-8 h-8 rounded-full bg-slate-900 text-white flex items-center justify-center font-bold text-xs">
                             {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
                         </div>
                         <div class="hidden md:flex flex-col text-left">
@@ -201,7 +201,7 @@
                 <div class="relative py-2.5" @mouseleave="megaMenuOpen = false">
                     <button @click="megaMenuOpen = !megaMenuOpen" 
                             @mouseenter="megaMenuOpen = true"
-                            class="inline-flex items-center gap-2 bg-gradient-to-r from-indigo-600 to-violet-600 text-white px-4 py-2 rounded-xl text-xs font-bold hover:shadow-md hover:shadow-indigo-500/20 transition-all cursor-pointer">
+                            class="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer">
                         <i class="fa-solid fa-bars-staggered text-xs"></i>
                         <span>{{ __('Tüm Kategoriler') }}</span>
                         <i class="fa-solid fa-chevron-down text-[9px] transition-transform duration-200" :class="{ 'rotate-180': megaMenuOpen }"></i>

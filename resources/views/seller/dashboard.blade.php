@@ -63,22 +63,6 @@
     </x-slot>
 
     <div class="py-8 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        
-        <!-- Hafta 2 Bilgilendirme Banner'ı -->
-        <div class="bg-gradient-to-r from-indigo-500/10 via-purple-500/10 to-pink-500/10 border border-indigo-200 rounded-2xl p-5 text-slate-700">
-            <div class="flex items-start gap-3">
-                <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 text-sm mt-0.5 shadow-sm">
-                    <i class="fa-solid fa-shield-halved"></i>
-                </div>
-                <div class="space-y-1">
-                    <h3 class="font-extrabold text-sm text-slate-900">{{ __('Hafta 2 Rol & Yetkilendirme Middleware Doğrulaması') }}</h3>
-                    <p class="text-xs text-slate-600 leading-relaxed">
-                        {{ __('Bu panele yalnızca sistem yöneticisi tarafından onaylanmış (`status = onayli`) ve `seller` rolüne sahip kullanıcılar erişebilir. Onay bekleyen satıcılar veya normal müşteriler bu rotaya girdiğinde sistem otomatik olarak 403 Forbidden hatası verir.') }}
-                    </p>
-                </div>
-            </div>
-        </div>
-
         <!-- 4 Özet İstatistik Kartı -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <!-- Toplam Ürün -->
@@ -167,55 +151,40 @@
                 </div>
             </div>
 
-            <!-- Sonraki Adımlar / Modüller -->
+            <!-- Hızlı Mağaza İşlemleri -->
             <div class="md:col-span-2 bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-4">
-                <h3 class="font-extrabold text-sm text-slate-900 border-b border-slate-100 pb-3 flex items-center justify-between">
-                    <span class="flex items-center gap-2">
-                        <i class="fa-solid fa-layer-group text-indigo-600"></i> {{ __('Satıcı Paneli Geliştirme Yol Haritası') }}
-                    </span>
-                    <span class="text-[10px] font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full">{{ __('Planlanan') }}</span>
+                <h3 class="font-bold text-sm text-slate-900 border-b border-slate-100 pb-3">
+                    {{ __('Hızlı Mağaza İşlemleri') }}
                 </h3>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                    <div class="p-4 rounded-xl border border-slate-100 bg-slate-50/50 space-y-1">
-                        <div class="font-bold text-slate-800 flex items-center gap-2">
-                            <span class="w-5 h-5 rounded bg-indigo-100 text-indigo-700 text-[10px] font-black flex items-center justify-center">H3</span>
-                            <span>{{ __('Ürün & Varyant Ekleme') }}</span>
-                        </div>
+                    <a href="{{ route('seller.products.create') }}" class="p-4 rounded-xl border border-slate-200 hover:border-orange-300 bg-slate-50/50 space-y-1 transition-colors block">
+                        <div class="font-bold text-slate-900">{{ __('Yeni Ürün Ekle') }}</div>
                         <p class="text-slate-500 text-[11px] leading-relaxed">
-                            {{ __('Satıcıların kendi mağazalarına ürün, stok ve varyant tanımlayabilmesi.') }}
+                            {{ __('Mağazanıza yeni ürün, varyant, fiyat ve stok bilgisi tanımlayın.') }}
                         </p>
-                    </div>
+                    </a>
 
-                    <div class="p-4 rounded-xl border border-slate-100 bg-slate-50/50 space-y-1">
-                        <div class="font-bold text-slate-800 flex items-center gap-2">
-                            <span class="w-5 h-5 rounded bg-amber-100 text-amber-700 text-[10px] font-black flex items-center justify-center">H4</span>
-                            <span>{{ __('Sipariş & Kargo Yönetimi') }}</span>
-                        </div>
+                    <a href="{{ route('seller.orders.index') }}" class="p-4 rounded-xl border border-slate-200 hover:border-orange-300 bg-slate-50/50 space-y-1 transition-colors block">
+                        <div class="font-bold text-slate-900">{{ __('Sipariş & Kargo Yönetimi') }}</div>
                         <p class="text-slate-500 text-[11px] leading-relaxed">
-                            {{ __('Gelen siparişlerin satıcı bazında ayrıştırılması ve kargo takibi.') }}
+                            {{ __('Gelen siparişleri onaylayın, kargo takip numarası girin ve teslimatı takip edin.') }}
                         </p>
-                    </div>
+                    </a>
 
-                    <div class="p-4 rounded-xl border border-slate-100 bg-slate-50/50 space-y-1">
-                        <div class="font-bold text-slate-800 flex items-center gap-2">
-                            <span class="w-5 h-5 rounded bg-emerald-100 text-emerald-700 text-[10px] font-black flex items-center justify-center">H5</span>
-                            <span>{{ __('Satıcı Hakediş & Kazanç') }}</span>
-                        </div>
+                    <a href="{{ route('seller.reports.index') }}" class="p-4 rounded-xl border border-slate-200 hover:border-orange-300 bg-slate-50/50 space-y-1 transition-colors block">
+                        <div class="font-bold text-slate-900">{{ __('Hakediş & Komisyon Raporları') }}</div>
                         <p class="text-slate-500 text-[11px] leading-relaxed">
-                            {{ __('Komisyon kesintileri sonrası satıcı bakiyesi ve hakediş ödemeleri.') }}
+                            {{ __('Brüt satış cironuzu, kategori komisyon kesintilerini ve net hakedişinizi inceleyin.') }}
                         </p>
-                    </div>
+                    </a>
 
-                    <div class="p-4 rounded-xl border border-slate-100 bg-slate-50/50 space-y-1">
-                        <div class="font-bold text-slate-800 flex items-center gap-2">
-                            <span class="w-5 h-5 rounded bg-purple-100 text-purple-700 text-[10px] font-black flex items-center justify-center">H6</span>
-                            <span>{{ __('Iyzico Pazaryeri Ödemesi') }}</span>
-                        </div>
+                    <a href="{{ route('seller.returns.index') }}" class="p-4 rounded-xl border border-slate-200 hover:border-orange-300 bg-slate-50/50 space-y-1 transition-colors block">
+                        <div class="font-bold text-slate-900">{{ __('İade Talepleri') }}</div>
                         <p class="text-slate-500 text-[11px] leading-relaxed">
-                            {{ __('Otomatik alt satıcı para transferi (sub-merchant payout).') }}
+                            {{ __('Müşterilerden gelen 14 günlük iade taleplerini inceleyip sonuçlandırın.') }}
                         </p>
-                    </div>
+                    </a>
                 </div>
             </div>
         </div>

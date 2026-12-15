@@ -100,11 +100,11 @@
                 <div class="text-2xl font-black text-slate-900">
                     {{ \App\Models\Product::count() }}
                 </div>
-                <span class="text-[11px] text-slate-400 mt-1 block">{{ __('Hafta 1 Seed Verileri') }}</span>
+                <span class="text-[11px] text-slate-400 mt-1 block">{{ __('Katalogdaki Toplam Ürün') }}</span>
             </div>
         </div>
 
-        <!-- Finansal Özet & En Çok Satanlar (Hafta 8) -->
+        <!-- Finansal Özet & En Çok Satanlar -->
         @php
             $totalRevenue = (float) \App\Models\Order::where('payment_status', 'odendi')->sum('total');
             $totalOrdersCount = \App\Models\Order::count();
@@ -117,22 +117,22 @@
         @endphp
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div class="bg-gradient-to-br from-indigo-600 to-violet-600 text-white rounded-2xl p-5 shadow-md">
-                <div class="text-xs font-bold opacity-80 mb-1">{{ __('Toplam Platform Cirosu') }}</div>
-                <div class="text-2xl font-black">{{ number_format($totalRevenue, 2, ',', '.') }} TL</div>
-                <div class="text-[11px] opacity-80 mt-1">{{ $totalOrdersCount }} sipariş</div>
-            </div>
-
-            <div class="bg-gradient-to-br from-emerald-600 to-teal-600 text-white rounded-2xl p-5 shadow-md">
-                <div class="text-xs font-bold opacity-80 mb-1">{{ __('Toplam Komisyon Geliri') }}</div>
-                <div class="text-2xl font-black">{{ number_format($totalCommissionRevenue, 2, ',', '.') }} TL</div>
-                <div class="text-[11px] opacity-80 mt-1">{{ __('Kategori bazlı net platform payı') }}</div>
+            <div class="bg-slate-900 text-white rounded-2xl p-5 shadow-xs">
+                <div class="text-xs font-semibold text-slate-400 mb-1">{{ __('Toplam Platform Cirosu') }}</div>
+                <div class="text-2xl font-extrabold">{{ number_format($totalRevenue, 2, ',', '.') }} TL</div>
+                <div class="text-[11px] text-slate-400 mt-1">{{ $totalOrdersCount }} sipariş</div>
             </div>
 
             <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs">
-                <div class="text-xs font-extrabold text-slate-900 mb-2 flex items-center justify-between">
-                    <span><i class="fa-solid fa-fire text-amber-500 mr-1"></i> {{ __('En Çok Satan Ürünler') }}</span>
-                    <a href="{{ url('/yonetim') }}" class="text-[11px] text-indigo-600 hover:underline">{{ __('Grafikler') }} &rarr;</a>
+                <div class="text-xs font-semibold text-slate-500 mb-1">{{ __('Toplam Komisyon Geliri') }}</div>
+                <div class="text-2xl font-extrabold text-emerald-600">{{ number_format($totalCommissionRevenue, 2, ',', '.') }} TL</div>
+                <div class="text-[11px] text-slate-400 mt-1">{{ __('Kategori bazlı net platform payı') }}</div>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs">
+                <div class="text-xs font-bold text-slate-900 mb-2 flex items-center justify-between">
+                    <span>{{ __('En Çok Satan Ürünler') }}</span>
+                    <a href="{{ url('/yonetim') }}" class="text-[11px] text-orange-600 hover:underline">{{ __('Grafikler') }} &rarr;</a>
                 </div>
                 @if($topProducts->isEmpty())
                     <p class="text-xs text-slate-400">{{ __('Henüz satış verisi yok.') }}</p>
@@ -141,7 +141,7 @@
                         @foreach($topProducts as $tp)
                             <div class="flex items-center justify-between gap-2">
                                 <span class="truncate text-slate-700 font-medium">{{ $tp->product_name }}</span>
-                                <span class="shrink-0 font-black text-indigo-600">{{ $tp->total_qty }} adet</span>
+                                <span class="shrink-0 font-bold text-slate-900">{{ $tp->total_qty }} adet</span>
                             </div>
                         @endforeach
                     </div>
@@ -149,48 +149,33 @@
             </div>
         </div>
 
-        <!-- Hafta 2 Görev Kutusu -->
+        <!-- Hızlı Yönetim Kısayolları -->
         <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-4">
-            <h3 class="font-extrabold text-sm text-slate-900 border-b border-slate-100 pb-3 flex items-center justify-between">
-                <span class="flex items-center gap-2">
-                    <i class="fa-solid fa-list-check text-indigo-600"></i> {{ __('Hafta 2 Teslimatı Tamamlanan Modüller') }}
-                </span>
-                <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">{{ __('Tamamlandı') }}</span>
+            <h3 class="font-bold text-sm text-slate-900 border-b border-slate-100 pb-3">
+                {{ __('Hızlı Yönetim Araçları') }}
             </h3>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
-                <div class="p-4 rounded-xl border border-slate-100 bg-slate-50 space-y-2">
-                    <div class="font-bold text-slate-800 flex items-center gap-1.5">
-                        <i class="fa-solid fa-circle-check text-emerald-500"></i>
-                        <span>{{ __('Kategori CRUD & Ağacı') }}</span>
-                    </div>
+                <a href="{{ route('admin.categories.index') }}" class="p-4 rounded-xl border border-slate-200 hover:border-orange-300 bg-slate-50/60 space-y-1.5 transition-colors block">
+                    <div class="font-bold text-slate-900">{{ __('Kategori & Komisyon Yönetimi') }}</div>
                     <p class="text-slate-500 text-[11px]">
-                        {{ __('Admin için alt kategori (parent_id), komisyon oranı ve sıra destekli yönetim paneli.') }}
+                        {{ __('Kategori hiyerarşisini, sıralamasını ve komisyon oranlarını düzenleyin.') }}
                     </p>
-                    <a href="{{ route('admin.categories.index') }}" class="text-indigo-600 font-bold hover:underline text-[11px] inline-block">
-                        {{ __('Kategorileri Yönet') }} &rarr;
-                    </a>
-                </div>
+                </a>
 
-                <div class="p-4 rounded-xl border border-slate-100 bg-slate-50 space-y-2">
-                    <div class="font-bold text-slate-800 flex items-center gap-1.5">
-                        <i class="fa-solid fa-circle-check text-emerald-500"></i>
-                        <span>{{ __('Rol Bazlı Middleware') }}</span>
-                    </div>
+                <a href="{{ route('admin.sellers.index') }}" class="p-4 rounded-xl border border-slate-200 hover:border-orange-300 bg-slate-50/60 space-y-1.5 transition-colors block">
+                    <div class="font-bold text-slate-900">{{ __('Satıcı Başvuru İnceleme') }}</div>
                     <p class="text-slate-500 text-[11px]">
-                        {{ __('Customer kullanıcılar için 403 Forbidden engeli; Onaylı satıcılar için seller.approved koruması.') }}
+                        {{ __('Bekleyen mağaza başvurularını onaylayın veya reddedin.') }}
                     </p>
-                </div>
+                </a>
 
-                <div class="p-4 rounded-xl border border-slate-100 bg-slate-50 space-y-2">
-                    <div class="font-bold text-slate-800 flex items-center gap-1.5">
-                        <i class="fa-solid fa-circle-check text-emerald-500"></i>
-                        <span>{{ __('Dinamik Mega Menü & Dil') }}</span>
-                    </div>
+                <a href="{{ url('/yonetim') }}" class="p-4 rounded-xl border border-slate-200 hover:border-orange-300 bg-slate-50/60 space-y-1.5 transition-colors block">
+                    <div class="font-bold text-slate-900">{{ __('Filament Rapor & Yönetim Paneli') }}</div>
                     <p class="text-slate-500 text-[11px]">
-                        {{ __('Veritabanından beslenen dinamik hiyerarşik mega menü ve TR/EN çoklu dil desteği.') }}
+                        {{ __('Tüm kaynakları, ciro grafiklerini ve sipariş çıktılarını yönetin.') }}
                     </p>
-                </div>
+                </a>
             </div>
         </div>
 

@@ -2,10 +2,10 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-2 md:grid-cols-4 gap-8">
         <div class="space-y-3 col-span-2 md:col-span-1">
             <a href="{{ route('home') }}" class="text-base font-extrabold text-slate-900 flex items-center gap-2">
-                <div class="w-7 h-7 rounded-lg bg-gradient-to-tr from-indigo-600 to-violet-600 flex items-center justify-center text-white text-xs shadow-sm">
-                    <i class="fa-solid fa-basket-shopping"></i>
+                <div class="w-7 h-7 rounded-lg bg-orange-600 flex items-center justify-center text-white text-xs">
+                    <i class="fa-solid fa-bag-shopping"></i>
                 </div>
-                <span>Al<span class="text-indigo-600">Sepete</span></span>
+                <span>Al<span class="text-orange-600">Sepete</span></span>
             </a>
             <p class="text-slate-500 text-xs leading-relaxed">
                 {{ __('Çok satıcılı, modern ve güvenilir e-ticaret pazaryeri ekosistemi.') }}
@@ -41,8 +41,8 @@
         <div>
             <h4 class="font-bold text-slate-900 mb-3 text-sm">{{ __('Satıcı Ekosistemi') }}</h4>
             <p class="mb-3 text-slate-500 leading-relaxed text-xs">{{ __("AlSepete'de mağazanızı açın, yüz binlerce müşteriye hemen ulaşın.") }}</p>
-            <a href="{{ url('/satici') }}" class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-4 py-2 rounded-xl text-xs transition-colors shadow-sm">
-                <i class="fa-solid fa-store text-xs"></i>
+            <a href="{{ route('seller.apply') }}" class="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white font-semibold px-4 py-2 rounded-lg text-xs transition-colors">
+                <i class="fa-solid fa-store text-xs text-orange-400"></i>
                 <span>{{ __('Satıcı Başvurusu Yap') }}</span>
             </a>
         </div>
