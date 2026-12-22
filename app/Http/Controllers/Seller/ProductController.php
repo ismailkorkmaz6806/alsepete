@@ -57,6 +57,7 @@ class ProductController extends Controller
             'brand_id' => ['nullable', 'exists:brands,id'],
             'description' => ['nullable', 'string'],
             'image_url' => ['nullable', 'url', 'max:1000'],
+            'image_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'price' => ['required', 'numeric', 'min:0.01'],
             'discount_price' => ['nullable', 'numeric', 'min:0', 'lt:price'],
             'stock' => ['required', 'integer', 'min:0'],
@@ -83,6 +84,10 @@ class ProductController extends Controller
             'description' => $validated['description'] ?? '',
             'status' => 'aktif',
         ]);
+
+        if ($request->hasFile('image_file')) {
+            $product->addMediaFromRequest('image_file')->toMediaCollection('images');
+        }
 
         $sku = ! empty($validated['sku']) ? $validated['sku'] : strtoupper(Str::random(8));
         $color = $validated['color'] ?? null;
@@ -128,6 +133,7 @@ class ProductController extends Controller
             'brand_id' => ['nullable', 'exists:brands,id'],
             'description' => ['nullable', 'string'],
             'image_url' => ['nullable', 'url', 'max:1000'],
+            'image_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'status' => ['required', 'in:aktif,pasif,taslak,onay_bekliyor'],
             'price' => ['required', 'numeric', 'min:0.01'],
             'discount_price' => ['nullable', 'numeric', 'min:0', 'lt:price'],
@@ -145,6 +151,10 @@ class ProductController extends Controller
             'description' => $validated['description'] ?? '',
             'status' => $validated['status'],
         ]);
+
+        if ($request->hasFile('image_file')) {
+            $product->addMediaFromRequest('image_file')->toMediaCollection('images');
+        }
 
         $sku = ! empty($validated['sku']) ? $validated['sku'] : strtoupper(Str::random(8));
         $color = $validated['color'] ?? null;
