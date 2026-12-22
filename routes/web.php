@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\Admin\SellerManagementController;
 use App\Http\Controllers\CategoryShowController;
+use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductShowController;
@@ -22,29 +23,16 @@ use App\Livewire\AddressManager;
 use App\Livewire\CartPage;
 use App\Livewire\CheckoutPage;
 use App\Livewire\FavoritesPage;
-use App\Models\Banner;
-use App\Models\Category;
-use App\Models\Product;
 use App\Models\ProductQuestion;
+use App\Services\MarketplaceCacheService;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    $categories = Category::whereNull('parent_id')->with('children')->orderBy('sort')->get();
-
-    // Hafta 3 Vitrin Bolumleri (N+1 Onleme: with() eager loading)
-    $bestsellers = Product::with(['seller', 'category', 'brand', 'variants', 'media'])
-        ->where('status', 'aktif')
-        ->orderByDesc('id')
-        ->take(8)
-        ->get();
-
-    $newArrivals = Product::with(['seller', 'category', 'brand', 'variants', 'media'])
-        ->where('status', 'aktif')
-        ->latest()
-        ->take(8)
-        ->get();
-
-    $banners = Banner::where('is_active', true)->orderBy('sort')->get();
+    // Hafta 9: Ana sayfa blokları ve kategori ağacı Cache üzerinden çekilir
+    $categories = MarketplaceCacheService::getCategoryTree();
+    $bestsellers = MarketplaceCacheService::getHomeBestsellers();
+    $newArrivals = MarketplaceCacheService::getHomeNewArrivals();
+    $banners = MarketplaceCacheService::getHomeBanners();
 
     return view('welcome', compact('categories', 'bestsellers', 'newArrivals', 'banners'));
 })->name('home');
@@ -64,6 +52,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/hesabim/adresler', AddressManager::class)->name('addresses.index');
     Route::get('/hesabim/siparisler', [OrderController::class, 'index'])->name('orders.index');
     Route::get('/hesabim/siparisler/{order_number}', [OrderController::class, 'show'])->name('orders.show');
+    Route::get('/hesabim/siparisler/{order_number}/fatura', [InvoiceController::class, 'customerInvoice'])->name('orders.invoice');
     Route::get('/siparisler', [OrderController::class, 'index']);
     Route::get('/siparisler/{order_number}', [OrderController::class, 'show']);
 
@@ -147,6 +136,7 @@ Route::middleware(['auth', 'seller.approved'])->prefix('satici')->name('seller.'
     Route::get('/siparisler', [SellerOrderController::class, 'index'])->name('orders.index');
     Route::get('/siparisler/export', [SellerReportController::class, 'exportOrders'])->name('orders.export');
     Route::get('/siparisler/{subOrder}', [SellerOrderController::class, 'show'])->name('orders.show');
+    Route::get('/siparisler/{subOrder}/fatura', [InvoiceController::class, 'sellerInvoice'])->name('orders.invoice');
     Route::patch('/siparisler/{subOrder}/durum', [SellerOrderController::class, 'updateStatus'])->name('orders.status');
 
     // Hafta 7: Satıcı İade Talebi Yönetimi
