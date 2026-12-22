@@ -5,10 +5,10 @@ Amazon ve Hepsiburada iş modeline dayalı; modern, yüksek performanslı ve tam
 [![Laravel Version](https://img.shields.io/badge/Laravel-11%20%2F%2012-red?logo=laravel)](https://laravel.com)
 [![PHP Version](https://img.shields.io/badge/PHP-8.2%20%2F%208.3-blue?logo=php)](https://php.net)
 [![Livewire 3](https://img.shields.io/badge/Livewire-3.x-fb70a9?logo=livewire)](https://livewire.laravel.com)
-[![Tests](https://img.shields.io/badge/Tests-126%20Passing%20(463%20Assertions)-brightgreen?logo=pest)](https://pestphp.com)
+[![Tests](https://img.shields.io/badge/Tests-141%20Passing%20(554%20Assertions)-brightgreen?logo=pest)](https://pestphp.com)
 [![Code Style](https://img.shields.io/badge/Code%20Style-PSR--12%20(Pint)-success)](https://laravel.com/docs/pint)
 [![AI Engine](https://img.shields.io/badge/AI-Google%20Gemini%203.5-orange?logo=google)](https://ai.google.dev)
-[![Release](https://img.shields.io/badge/Release-v0.8%20(Hafta%208%3A%20Filament%20Admin%20Paneli%20ve%20Raporlar)-indigo)](https://github.com/ismailkorkmaz6806/alsepete)
+[![Release](https://img.shields.io/badge/Release-v1.0%20(Final%20%E2%80%94%2010%2F10%20Hafta%20%2B%20Bonus)-indigo)](https://github.com/ismailkorkmaz6806/alsepete)
 
 ---
 
@@ -21,6 +21,35 @@ Amazon ve Hepsiburada iş modeline dayalı; modern, yüksek performanslı ve tam
   1. **Hassas Para:** Fiyatlar `decimal(10,2)` olarak saklanır (asla float kullanılmaz).
   2. **Snapshot Güvenliği:** Sipariş anındaki ürün adı, fiyat ve teslimat adresi sipariş tablolarına kopyalanır (`snapshot`).
   3. **Stok Güvenliği:** Stok `product_variants` tablosundadır ve `DB::transaction` + `lockForUpdate()` ile yarış koşullarına (race condition) karşı korunur.
+
+---
+
+## 🌟 Hafta 10 (v1.0 - Final) Teslim Edilen Modüller & Kabul Kriterleri
+
+- **E2E & Güvenlik Test Kapsamı:** **141 passing test (554 assertion)** — `Hafta10SecurityAndE2ETest` ile kayıt ➔ giriş ➔ çok satıcılı sipariş ➔ kargo ➔ teslim ➔ admin ciro doğrulaması, `SubOrderStatus` geçersiz geçiş reddi (`teslim_edildi` ➔ `hazirlaniyor`), XSS escape, SQLi parametreli sorgu, dosya MIME/boyut doğrulaması (`2 MB`), Mass Assignment koruması ve giriş rate limit testi.
+- **Güvenlik Kontrol Listesi:** [docs/guvenlik-kontrol-listesi.md](docs/guvenlik-kontrol-listesi.md)
+- **GitHub Actions CI/CD:** `.github/workflows/ci.yml` (`push` ve `pull_request` üzerinde Pint + otomatik testler)
+- **Canlı Yayın Yapılandırması:** `.env.production.example` (`APP_DEBUG=false`, HTTPS/Secure Cookie), `deploy/nginx-alsepete.conf` (TLS 1.2/1.3, HSTS, güvenlik başlıkları), `deploy/supervisor-alsepete-worker.conf` (kuyruk çalıştırıcı), `routes/console.php` (`queue:prune-batches` & `model:prune` günlük cron).
+- **Final Sunum & Demo Rehberi:** [docs/final-sunum-rehberi.md](docs/final-sunum-rehberi.md)
+
+---
+
+## 🌟 Hafta 9 (v0.9) Teslim Edilen Modüller & Kabul Kriterleri
+
+- **Laravel Sanctum REST API (`/api/v1`):** `register`, `login`, `me`, `logout`, `categories`, `products`, `cart`, `orders` endpoint'leri; API Resource sınıfları, sayfalama, `throttle:api` (60/dk) & `throttle:api-auth` (10/dk) ve standart JSON `401/403/404/422/429` yanıtları.
+- **API Dokümantasyonu & Postman Koleksiyonu:** [docs/api-documentation.md](docs/api-documentation.md) ve [docs/AlSepete-API.postman_collection.json](docs/AlSepete-API.postman_collection.json).
+- **Önbellekleme (Cache) & Otomatik Temizleme:** `MarketplaceCacheService` (kategori ağacı, çok satanlar, yeni gelenler, bannerlar) + `ProductObserver`, `CategoryObserver`, `BannerObserver`. Kabul kriteri: ana sayfa önbellek sonrası **< 15 DB sorgusu** ile açılır.
+- **Laravel Scout & Yazım Hatasına Toleranslı Arama:** `ProductSearchService` (Scout database driver + marka LIKE + Levenshtein/similar_text fallback, ör. `?q=ipone` ➔ `iPhone`).
+- **Veritabanı Performans İndeksleri:** `products`, `product_variants`, `orders`, `sub_orders` ve `reviews` tablolarında bileşik indeksler (`2026_12_22_000001_add_performance_indexes_to_marketplace_tables.php`).
+
+---
+
+## ⭐ Tamamlanan Bonus Görevler
+
+- **Fiyat Düşüşü E-posta Bildirimi (+2 Puan):** `ProductVariantObserver` + `PriceDropNotificationMail` (kuyruklu) — ürünün efektif fiyatı düştüğünde favoriye ekleyen müşterilere otomatik e-posta.
+- **Satıcı Canlı Sipariş Bildirimi (+2 Puan):** `NewSubOrderReceived` event (Reverb / `PrivateChannel`) + `OrderService` `DB::afterCommit` yayını + `SellerOrderNotifier` Livewire bileşeni.
+- **PDF Fatura Üretimi (+2 Puan):** `InvoiceController` + DomPDF (`DejaVu Sans`, Türkçe karakter uyumlu) ile `/hesabim/siparisler/{order_number}/fatura` ve `/satici/siparisler/{subOrder}/fatura` (Policy 403 korumalı).
+- **Önceki Haftalardan Tamamlananlar:** Satıcıya Soru-Cevap (`+2`), "Bu ürünü alanlar bunları da aldı" (`+2`), TR/EN Çoklu Dil (`+2`), iyzico Taksit Tablosu (`+2`).
 
 ---
 
@@ -217,13 +246,9 @@ Hafta 4 şartnamesi ve Kanban yol haritasında yer alan **Arama, Filtreleme ve S
 
 ---
 
-## 📋 TODO & Gelecek Hafta Planı: Hafta 7 (Sipariş Yönetimi, Kargo, İade ve Yorumlar) - [IN PROGRESS]
+## ✅ Proje Durumu: 10/10 Hafta ve Bonus Görevler Tamamlandı (`v1.0`)
 
-- [ ] **Alt Sipariş Durum Makinesi:** Onay bekliyor -> Hazırlanıyor -> Kargoya verildi -> Teslim edildi durum geçişleri.
-- [ ] **Satıcı Paneli Kargo Girişi:** Satıcı panelinde kargo firması ve takip numarası girişi.
-- [ ] **Müşteri Bildirimleri:** E-posta ve site içi bildirimler (Laravel Notifications).
-- [ ] **14 Günlük İade Talep Sistemi:** Teslim edilen ürünler için iade talebi oluşturma ve satıcı onayı.
-- [ ] **Yorum ve Puan:** Yalnızca teslim edilen ürünü alan müşterilerin puan/yorum yazabilmesi ve admin onayı.
+Tüm haftalık kabul kriterleri (Hafta 1–10) ve bonus özellikler tamamlanmış, **141 otomatik test (554 assertion)** ve **PSR-12 (Pint)** kontrolünden başarıyla geçmiştir.
 
 ---
 
@@ -280,11 +305,20 @@ Tarayıcınızda açın: **`http://127.0.0.1:8000`**
 
 ## 🧪 Test ve Kod Kalitesi
 
-Tüm iş kuralları, yetkilendirme politikaları, arama, filtreleme, sepet, adres, favoriler, kuponlar, çok satıcılı sipariş bölme ve ödeme akışları **109 adet otomatik test (357 assertion)** ile güvence altındadır:
+Tüm iş kuralları, yetkilendirme politikaları, arama, filtreleme, sepet, adres, favoriler, kuponlar, çok satıcılı sipariş bölme, ödeme, REST API, performans, bonus görevler ve güvenlik akışları **141 adet otomatik test (554 assertion)** ile güvence altındadır:
 
 ```bash
-# Tüm Feature ve Unit Testlerini Çalıştırın (109 Test, 357 Assertion)
+# Tüm Feature ve Unit Testlerini Çalıştırın (141 Test, 554 Assertion)
 php artisan test
+
+# Hafta 10 E2E, Durum Makinesi & Güvenlik Testleri
+php artisan test --filter=Hafta10SecurityAndE2ETest
+
+# Hafta 9 REST API, Scout Arama, Cache & <15 Sorgu Testleri
+php artisan test --filter=Hafta9ApiAndPerformanceTest
+
+# Bonus Özellikler Testleri (Fiyat Düşüşü Mail, PDF Fatura, Canlı Bildirim)
+php artisan test --filter=BonusHafta910Test
 
 # Hafta 6 Ödeme, Sipariş Bölme & Yarış Koşulu Testleri (Zorunlu Kabul Kriterleri)
 php artisan test --filter=Hafta6FeatureTest
