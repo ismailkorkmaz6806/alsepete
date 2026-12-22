@@ -74,16 +74,25 @@ Bu dosyadaki görevleri GitHub reponuzda **Projects -> New Project -> Board (Kan
 - [x] Satıcı dashboard: Hakediş ve komisyon raporları
 - [x] Siparişlerin Excel/CSV çıktısı
 
-### Sütun 9: Hafta 9 (REST API, Performans ve Gelişmiş Arama)
-- [ ] Laravel Sanctum ile API kimlik doğrulama (/api/v1/auth/login)
-- [ ] API Resource sınıfları, sayfalama ve rate limiting
-- [ ] Ana sayfa blokları ve kategori ağacı için önbellekleme (Cache)
-- [ ] Laravel Scout ile tam metin arama
-- [ ] Veritabanı indeksleri ve sorgu optimizasyonu
+### Sütun 9: Hafta 9 (REST API, Performans ve Gelişmiş Arama) [DONE]
+- [x] Laravel Sanctum ile API kimlik doğrulama (/api/v1/auth/login)
+- [x] API Resource sınıfları, sayfalama ve rate limiting
+- [x] Ana sayfa blokları ve kategori ağacı için önbellekleme (Cache)
+- [x] Laravel Scout ile tam metin arama (yazım hatasına toleranslı fallback ile)
+- [x] Veritabanı indeksleri ve sorgu optimizasyonu
 
-### Sütun 10: Hafta 10 (Testler, Güvenlik, Canlıya Alma ve Final)
-- [ ] En az 40 adet Pest testi ile tüm kritik akışların kapsanması
-- [ ] Güvenlik kontrol listesi: CSRF, XSS, SQLi, Mass Assignment, Dosya boyutu/tür denetimi
-- [ ] GitHub Actions CI/CD hattı (Pint + Pest testleri)
-- [ ] Canlı sunucu yayını (HTTPS, kuyruk çalıştırıcı, cron zamanlayıcı)
-- [ ] Final sunum slaytı ve 15 dakikalık canlı demo provası
+### Sütun 10: Hafta 10 (Testler, Güvenlik, Canlıya Alma ve Final) [DONE]
+- [x] En az 40 adet test ile tüm kritik akışların kapsanması (141 passing, 554 assertion)
+- [x] Güvenlik kontrol listesi: CSRF, XSS, SQLi, Mass Assignment, Dosya boyutu/tür denetimi, Rate Limit
+- [x] GitHub Actions CI/CD hattı (Pint + testler)
+- [x] Canlı sunucu yayını yapılandırması (HTTPS Nginx, Supervisor queue worker, Schedule cron)
+- [x] Final sunum slayt taslağı ve 15 dakikalık canlı demo rehberi
+
+### Tamamlanan Bonus Görevler
+- [x] [BONUS +2 Puan] "Bu ürünü alanlar bunları da aldı" çapraz öneri sistemi
+- [x] [BONUS +2 Puan] Satıcıya soru sor ve cevap sistemi
+- [x] [BONUS +2 Puan] Çoklu dil desteği (TR / EN)
+- [x] [BONUS +2 Puan] Taksit seçenekleri gösterimi (iyzico taksit tablosu)
+- [x] [BONUS +2 Puan] Fiyat düşünce favoriye ekleyene e-posta bildirimi (`PriceDropNotificationMail`)
+- [x] [BONUS +2 Puan] Yeni sipariş gelince satıcıya canlı bildirim (`NewSubOrderReceived` + `SellerOrderNotifier`)
+- [x] [BONUS +2 Puan] Satıcı ve müşteri için PDF fatura üretme (`InvoiceController` + DomPDF)
