@@ -6,25 +6,23 @@ use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Services\ProductSearchService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class SearchController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request, ProductSearchService $searchService): View
     {
         $q = trim((string) $request->query('q', ''));
 
         $query = Product::with(['seller', 'category', 'brand', 'variants', 'media'])
             ->where('status', 'aktif');
 
-        // Arama sorgusu: Ürün adı, açıklama veya marka adı
+        // Arama sorgusu: Laravel Scout + yazım hatasına toleranslı arama
         if ($q !== '') {
-            $query->where(function ($sub) use ($q) {
-                $sub->where('name', 'like', "%{$q}%")
-                    ->orWhere('description', 'like', "%{$q}%")
-                    ->orWhereHas('brand', fn ($b) => $b->where('name', 'like', "%{$q}%"));
-            });
+            $matchingIds = $searchService->findMatchingProductIds($q);
+            $query->whereIn('id', empty($matchingIds) ? [0] : $matchingIds);
         }
 
         // Kategori Filtresi (?category=2 veya ?kategori=elektronik)

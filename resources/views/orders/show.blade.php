@@ -5,9 +5,14 @@
                 <i class="fa-solid fa-receipt text-indigo-600"></i>
                 {{ __('Sipariş Detayı') }} - <span class="font-mono text-indigo-600">{{ $order->order_number }}</span>
             </h2>
-            <a href="{{ route('orders.index') }}" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-indigo-600 bg-white px-3.5 py-1.5 rounded-xl border border-slate-200 transition-colors">
-                <i class="fa-solid fa-arrow-left text-[10px]"></i> {{ __('Siparişlerime Dön') }}
-            </a>
+            <div class="flex items-center gap-2">
+                <a href="{{ route('orders.invoice', $order->order_number) }}" class="inline-flex items-center gap-1.5 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 px-3.5 py-1.5 rounded-xl transition-colors">
+                    <i class="fa-solid fa-file-pdf"></i> {{ __('PDF Fatura İndir') }}
+                </a>
+                <a href="{{ route('orders.index') }}" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-indigo-600 bg-white px-3.5 py-1.5 rounded-xl border border-slate-200 transition-colors">
+                    <i class="fa-solid fa-arrow-left text-[10px]"></i> {{ __('Siparişlerime Dön') }}
+                </a>
+            </div>
         </div>
     </x-slot>
 

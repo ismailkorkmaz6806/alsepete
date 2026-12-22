@@ -14,6 +14,9 @@
             </div>
 
             <div class="flex items-center gap-3">
+                <a href="{{ route('seller.orders.invoice', $subOrder->id) }}" class="inline-flex items-center gap-1.5 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 px-3.5 py-2 rounded-xl shadow-xs transition-colors">
+                    <i class="fa-solid fa-file-pdf"></i> {{ __('PDF Fatura İndir') }}
+                </a>
                 <span class="text-xs text-slate-500 bg-white border border-slate-200 px-3.5 py-2 rounded-xl shadow-xs">
                     {{ __('Ana Sipariş No:') }} <strong class="font-mono text-slate-900">{{ $subOrder->order->order_number }}</strong>
                 </span>

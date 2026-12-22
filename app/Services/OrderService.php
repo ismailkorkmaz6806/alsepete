@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Events\NewSubOrderReceived;
 use App\Exceptions\InsufficientStockException;
 use App\Jobs\SendOrderConfirmationEmail;
 use App\Models\Cart;
@@ -197,6 +198,14 @@ class OrderService
 
             // 10. Sipariş onay e-postasını kuyruğa at
             SendOrderConfirmationEmail::dispatch($order->id);
+
+            // 11. Satıcılara canlı yeni sipariş bildirimi yayınla (Transaction commit sonrası)
+            $order->load('subOrders');
+            DB::afterCommit(function () use ($order) {
+                foreach ($order->subOrders as $subOrder) {
+                    event(new NewSubOrderReceived($subOrder));
+                }
+            });
 
             return $order;
         });

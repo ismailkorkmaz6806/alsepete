@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Seller;
 
+use App\Enums\SubOrderStatus;
 use App\Http\Controllers\Controller;
 use App\Models\SubOrder;
 use App\Notifications\SubOrderStatusNotification;
@@ -84,6 +85,15 @@ class OrderController extends Controller
             'cargo_company.required_if' => 'Siparişi kargoya verildi durumuna alabilmek için kargo firması zorunludur.',
             'tracking_number.required_if' => 'Siparişi kargoya verildi durumuna alabilmek için kargo takip numarası zorunludur.',
         ]);
+
+        $currentStatus = SubOrderStatus::tryFrom($subOrder->status);
+        $nextStatus = SubOrderStatus::from($validated['status']);
+
+        if ($currentStatus && ! $currentStatus->canTransitionTo($nextStatus)) {
+            return redirect()->back()->withErrors([
+                'status' => "Geçersiz durum geçişi: '{$currentStatus->label()}' durumundan '{$nextStatus->label()}' durumuna geçilemez.",
+            ]);
+        }
 
         $subOrder->status = $validated['status'];
 
