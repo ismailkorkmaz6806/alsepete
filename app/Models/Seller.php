@@ -62,4 +62,9 @@ class Seller extends Model
     {
         return $this->hasMany(ProductQuestion::class);
     }
+
+    public function followers()
+    {
+        return $this->belongsToMany(User::class, 'seller_followers')->withTimestamps();
+    }
 }

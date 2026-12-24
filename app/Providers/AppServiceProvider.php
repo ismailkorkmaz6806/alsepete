@@ -38,7 +38,7 @@ class AppServiceProvider extends ServiceProvider
         ProductVariant::observe(ProductVariantObserver::class);
 
         // Cached Global Category Tree for Navigation / Mega Menu
-        View::composer('*', function ($view) {
+        View::composer(['layouts.navigation', 'layouts.app', 'welcome'], function ($view) {
             try {
                 if (Schema::hasTable('categories')) {
                     $view->with('globalCategories', MarketplaceCacheService::getCategoryTree());

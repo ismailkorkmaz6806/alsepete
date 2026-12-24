@@ -27,6 +27,9 @@
 </head>
 <body class="subtle-mesh text-slate-800 min-h-screen antialiased flex flex-col selection:bg-indigo-600 selection:text-white">
 
+    <!-- Giriş Animasyon Ekranı -->
+    @include('components.intro-splash')
+
     <!-- Ortak Header, Mega Menü & Dil Seçici -->
     @include('layouts.navigation')
 
@@ -279,6 +282,90 @@
             </div>
         </section>
 
+        <!-- 2.5. Flaş Fırsatlar & Canlı Geri Sayım -->
+        @if(isset($flashDeals) && $flashDeals->isNotEmpty())
+            <section x-data="{
+                        remaining: (24 * 3600) - ((new Date().getHours() * 3600) + (new Date().getMinutes() * 60) + new Date().getSeconds()),
+                        get hours() { return String(Math.floor(this.remaining / 3600)).padStart(2, '0'); },
+                        get minutes() { return String(Math.floor((this.remaining % 3600) / 60)).padStart(2, '0'); },
+                        get seconds() { return String(this.remaining % 60).padStart(2, '0'); },
+                        init() {
+                            setInterval(() => {
+                                this.remaining = this.remaining > 0 ? this.remaining - 1 : 86400;
+                            }, 1000);
+                        }
+                     }"
+                     class="rounded-3xl bg-gradient-to-br from-rose-600 via-orange-500 to-amber-500 p-5 sm:p-7 text-white shadow-xl shadow-rose-500/15 space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 bg-white/20 backdrop-blur-xs text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full mb-1.5">
+                            <i class="fa-solid fa-bolt text-amber-200 animate-pulse"></i> Günün Flaş Fırsatları
+                        </span>
+                        <h2 class="text-xl sm:text-2xl font-black tracking-tight">Sınırlı Stok, Kaçırılmayacak İndirimler</h2>
+                    </div>
+
+                    <div class="flex items-center gap-2 bg-slate-950/30 backdrop-blur-md px-4 py-2.5 rounded-2xl border border-white/15 self-start sm:self-auto">
+                        <span class="text-[11px] font-bold text-amber-100 mr-1">Bitimine:</span>
+                        <span class="bg-white text-rose-600 font-black text-sm px-2 py-1 rounded-lg tabular-nums" x-text="hours">00</span>
+                        <span class="font-black">:</span>
+                        <span class="bg-white text-rose-600 font-black text-sm px-2 py-1 rounded-lg tabular-nums" x-text="minutes">00</span>
+                        <span class="font-black">:</span>
+                        <span class="bg-white text-rose-600 font-black text-sm px-2 py-1 rounded-lg tabular-nums" x-text="seconds">00</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    @foreach($flashDeals as $deal)
+                        @php
+                            $dealVariant = $deal->variants->firstWhere('discount_price', '!=', null) ?? $deal->variants->first();
+                            $stock = (int) ($dealVariant->stock ?? 0);
+                            $soldPercent = min(92, max(25, 100 - ($stock * 4)));
+                        @endphp
+                        <div class="bg-white text-slate-800 rounded-2xl p-4 shadow-md hover:shadow-xl transition-all flex flex-col justify-between group">
+                            <a href="{{ route('products.show', $deal->slug) }}" class="block">
+                                <div class="relative aspect-square rounded-xl bg-slate-50 overflow-hidden mb-3">
+                                    <img src="{{ $deal->featured_image }}" alt="{{ $deal->name }}" class="w-full h-full object-contain p-2 group-hover:scale-105 transition-transform duration-300">
+                                    @if($dealVariant && $dealVariant->discount_price)
+                                        <span class="absolute top-2 left-2 bg-rose-600 text-white font-black text-[10px] px-2 py-0.5 rounded-full">
+                                            -%{{ round((($dealVariant->price - $dealVariant->discount_price) / $dealVariant->price) * 100) }}
+                                        </span>
+                                    @endif
+                                    <span class="absolute bottom-2 right-2 bg-amber-500 text-white font-black text-[9px] px-2 py-0.5 rounded-full">
+                                        <i class="fa-solid fa-bolt mr-0.5"></i> FLAŞ
+                                    </span>
+                                </div>
+                                <h3 class="text-xs font-bold text-slate-900 group-hover:text-indigo-600 line-clamp-2 min-h-[2rem]">{{ $deal->name }}</h3>
+                            </a>
+
+                            <div class="mt-3 pt-3 border-t border-slate-100 space-y-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="flex items-baseline gap-1.5">
+                                        @if($dealVariant && $dealVariant->discount_price)
+                                            <span class="text-base font-black text-rose-600">{{ number_format($dealVariant->discount_price, 2, ',', '.') }} TL</span>
+                                            <span class="text-[11px] text-slate-400 line-through">{{ number_format($dealVariant->price, 2, ',', '.') }} TL</span>
+                                        @elseif($dealVariant)
+                                            <span class="text-base font-black text-slate-900">{{ number_format($dealVariant->price, 2, ',', '.') }} TL</span>
+                                        @endif
+                                    </div>
+                                    <livewire:compare-button :product-id="$deal->id" :compact="true" :wire:key="'cmp-flash-'.$deal->id" />
+                                </div>
+
+                                <div>
+                                    <div class="flex justify-between text-[10px] font-bold mb-1">
+                                        <span class="text-rose-600">{{ $stock > 0 ? "Son {$stock} adet!" : 'Tükendi' }}</span>
+                                        <span class="text-slate-400">%{{ $soldPercent }} tükendi</span>
+                                    </div>
+                                    <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                                        <div class="h-full bg-gradient-to-r from-rose-500 to-amber-500 rounded-full" style="width: {{ $soldPercent }}%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </section>
+        @endif
+
         <!-- 3. Hafta 3: "Çok Satanlar" Vitrini (SEO URL: /urun/{slug}) -->
         <section id="cok-satanlar" class="space-y-4">
             <div class="flex items-center justify-between">
@@ -342,20 +429,23 @@
                                 </div>
                             </div>
 
-                            <!-- Fiyat -->
-                            <div class="flex items-baseline gap-2">
-                                @if($primaryVariant && $primaryVariant->discount_price)
-                                    <span class="text-base font-black text-indigo-600">
-                                        {{ number_format($primaryVariant->discount_price, 2, ',', '.') }} TL
-                                    </span>
-                                    <span class="text-xs text-slate-400 line-through">
-                                        {{ number_format($primaryVariant->price, 2, ',', '.') }} TL
-                                    </span>
-                                @elseif($primaryVariant)
-                                    <span class="text-base font-black text-slate-900">
-                                        {{ number_format($primaryVariant->price, 2, ',', '.') }} TL
-                                    </span>
-                                @endif
+                            <!-- Fiyat & Karşılaştır -->
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-baseline gap-2">
+                                    @if($primaryVariant && $primaryVariant->discount_price)
+                                        <span class="text-base font-black text-indigo-600">
+                                            {{ number_format($primaryVariant->discount_price, 2, ',', '.') }} TL
+                                        </span>
+                                        <span class="text-xs text-slate-400 line-through">
+                                            {{ number_format($primaryVariant->price, 2, ',', '.') }} TL
+                                        </span>
+                                    @elseif($primaryVariant)
+                                        <span class="text-base font-black text-slate-900">
+                                            {{ number_format($primaryVariant->price, 2, ',', '.') }} TL
+                                        </span>
+                                    @endif
+                                </div>
+                                <livewire:compare-button :product-id="$product->id" :compact="true" :wire:key="'cmp-best-'.$product->id" />
                             </div>
                         </div>
 
@@ -419,20 +509,23 @@
                                 </div>
                             </div>
 
-                            <!-- Fiyat -->
-                            <div class="flex items-baseline gap-2">
-                                @if($primaryVariant && $primaryVariant->discount_price)
-                                    <span class="text-base font-black text-indigo-600">
-                                        {{ number_format($primaryVariant->discount_price, 2, ',', '.') }} TL
-                                    </span>
-                                    <span class="text-xs text-slate-400 line-through">
-                                        {{ number_format($primaryVariant->price, 2, ',', '.') }} TL
-                                    </span>
-                                @elseif($primaryVariant)
-                                    <span class="text-base font-black text-slate-900">
-                                        {{ number_format($primaryVariant->price, 2, ',', '.') }} TL
-                                    </span>
-                                @endif
+                            <!-- Fiyat & Karşılaştır -->
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-baseline gap-2">
+                                    @if($primaryVariant && $primaryVariant->discount_price)
+                                        <span class="text-base font-black text-indigo-600">
+                                            {{ number_format($primaryVariant->discount_price, 2, ',', '.') }} TL
+                                        </span>
+                                        <span class="text-xs text-slate-400 line-through">
+                                            {{ number_format($primaryVariant->price, 2, ',', '.') }} TL
+                                        </span>
+                                    @elseif($primaryVariant)
+                                        <span class="text-base font-black text-slate-900">
+                                            {{ number_format($primaryVariant->price, 2, ',', '.') }} TL
+                                        </span>
+                                    @endif
+                                </div>
+                                <livewire:compare-button :product-id="$product->id" :compact="true" :wire:key="'cmp-new-'.$product->id" />
                             </div>
                         </div>
 
@@ -441,47 +534,77 @@
             </div>
         </section>
 
+        <!-- 4.5. En Son İncelediklerin (Recently Viewed) -->
+        @if(isset($recentlyViewed) && $recentlyViewed->isNotEmpty())
+            <section class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-100 text-indigo-700 uppercase mb-1">
+                            <i class="fa-solid fa-clock-rotate-left me-1"></i> Sana Özel Geçmiş
+                        </span>
+                        <h2 class="text-xl font-black text-slate-900 tracking-tight">En Son İncelediklerin</h2>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                    @foreach($recentlyViewed as $rv)
+                        @php $rvVariant = $rv->variants->first(); @endphp
+                        <a href="{{ route('products.show', $rv->slug) }}" class="group bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs hover:shadow-md hover:border-indigo-300 transition-all flex items-center gap-3.5">
+                            <img src="{{ $rv->featured_image }}" alt="{{ $rv->name }}" class="w-16 h-16 rounded-xl object-contain bg-slate-50 p-1 shrink-0">
+                            <div class="min-w-0 flex-1">
+                                <div class="text-xs font-bold text-slate-900 group-hover:text-indigo-600 line-clamp-2">{{ $rv->name }}</div>
+                                @if($rvVariant)
+                                    <div class="text-sm font-black text-indigo-600 mt-1">
+                                        {{ number_format($rvVariant->discount_price ?? $rvVariant->price, 2, ',', '.') }} TL
+                                    </div>
+                                @endif
+                            </div>
+                        </a>
+                    @endforeach
+                </div>
+            </section>
+        @endif
+
         <!-- 5. Güvenlik ve Alışveriş Garantileri -->
         <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-6">
-            <div class="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-xs flex items-center gap-4">
-                <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl shrink-0">
+            <a href="{{ route('help') }}#kargo" class="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-xs hover:border-indigo-200 hover:shadow-md transition-all flex items-center gap-4 group">
+                <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl shrink-0 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
                     <i class="fa-solid fa-truck-fast"></i>
                 </div>
                 <div>
-                    <h4 class="font-bold text-sm text-slate-900">{{ __('Hızlı & Güvenli Teslimat') }}</h4>
+                    <h4 class="font-bold text-sm text-slate-900 group-hover:text-indigo-600 transition-colors">{{ __('Hızlı & Güvenli Teslimat') }}</h4>
                     <p class="text-xs text-slate-500">{{ __('Satıcı bazında ayrıştırılmış kargo takibi') }}</p>
                 </div>
-            </div>
+            </a>
 
-            <div class="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-xs flex items-center gap-4">
-                <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shrink-0">
+            <a href="{{ route('about') }}" class="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-xs hover:border-emerald-200 hover:shadow-md transition-all flex items-center gap-4 group">
+                <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shrink-0 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
                     <i class="fa-solid fa-shield-halved"></i>
                 </div>
                 <div>
-                    <h4 class="font-bold text-sm text-slate-900">{{ __('Onaylı Satıcı Mağazaları') }}</h4>
+                    <h4 class="font-bold text-sm text-slate-900 group-hover:text-emerald-600 transition-colors">{{ __('Onaylı Satıcı Mağazaları') }}</h4>
                     <p class="text-xs text-slate-500">{{ __('Vergi ve kimlik kontrolünden geçmiş satıcılar') }}</p>
                 </div>
-            </div>
+            </a>
 
-            <div class="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-xs flex items-center gap-4">
-                <div class="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-xl shrink-0">
+            <a href="{{ route('help') }}#iade" class="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-xs hover:border-rose-200 hover:shadow-md transition-all flex items-center gap-4 group">
+                <div class="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-xl shrink-0 group-hover:bg-rose-600 group-hover:text-white transition-colors">
                     <i class="fa-solid fa-arrows-rotate"></i>
                 </div>
                 <div>
-                    <h4 class="font-bold text-sm text-slate-900">{{ __('14 Gün Kolay İade') }}</h4>
+                    <h4 class="font-bold text-sm text-slate-900 group-hover:text-rose-600 transition-colors">{{ __('14 Gün Kolay İade') }}</h4>
                     <p class="text-xs text-slate-500">{{ __('Koşulsuz şartsız iade ve değişim güvencesi') }}</p>
                 </div>
-            </div>
+            </a>
 
-            <div class="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-xs flex items-center gap-4">
-                <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl shrink-0">
+            <a href="{{ route('privacy') }}" class="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-xs hover:border-amber-200 hover:shadow-md transition-all flex items-center gap-4 group">
+                <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl shrink-0 group-hover:bg-amber-500 group-hover:text-white transition-colors">
                     <i class="fa-solid fa-lock"></i>
                 </div>
                 <div>
-                    <h4 class="font-bold text-sm text-slate-900">{{ __('256-Bit SSL Ödeme') }}</h4>
+                    <h4 class="font-bold text-sm text-slate-900 group-hover:text-amber-600 transition-colors">{{ __('256-Bit SSL Ödeme') }}</h4>
                     <p class="text-xs text-slate-500">{{ __('Tüm ödemeleriniz 3D Secure ile korunur') }}</p>
                 </div>
-            </div>
+            </a>
         </section>
 
     </main>

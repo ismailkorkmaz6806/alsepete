@@ -15,9 +15,14 @@ class Order extends Model
         'address',
         'subtotal',
         'discount',
+        'points_used',
         'shipping',
         'total',
+        'points_earned',
         'payment_status',
+        'is_gift',
+        'gift_note',
+        'hide_prices_on_invoice',
     ];
 
     protected function casts(): array
@@ -26,8 +31,12 @@ class Order extends Model
             'address' => 'array',
             'subtotal' => 'decimal:2',
             'discount' => 'decimal:2',
+            'points_used' => 'decimal:2',
             'shipping' => 'decimal:2',
             'total' => 'decimal:2',
+            'points_earned' => 'decimal:2',
+            'is_gift' => 'boolean',
+            'hide_prices_on_invoice' => 'boolean',
         ];
     }
 

@@ -34,6 +34,20 @@
                 </div>
             @endif
 
+            @if($order->is_gift)
+                <div class="bg-pink-50 border border-pink-200 rounded-3xl p-5 flex items-start gap-3.5 text-pink-900 text-xs shadow-xs">
+                    <div class="w-10 h-10 rounded-2xl bg-pink-100 text-pink-600 flex items-center justify-center shrink-0 text-base">
+                        <i class="fa-solid fa-gift"></i>
+                    </div>
+                    <div>
+                        <div class="font-black text-sm">Hediye Paketi Siparişi {{ $order->hide_prices_on_invoice ? '• Fiyatsız Hediye Fişi' : '' }}</div>
+                        @if($order->gift_note)
+                            <p class="mt-1 text-pink-800">Hediye Notu: <em>"{{ $order->gift_note }}"</em></p>
+                        @endif
+                    </div>
+                </div>
+            @endif
+
             <!-- Genel Sipariş Bilgi Kartı -->
             <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-xs flex flex-wrap items-center justify-between gap-4">
                 <div class="flex flex-wrap items-center gap-6 sm:gap-10 text-xs">

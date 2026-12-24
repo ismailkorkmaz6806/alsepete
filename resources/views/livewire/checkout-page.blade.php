@@ -188,6 +188,34 @@
                 </div>
             </div>
 
+            <!-- 2.5. Hediye Paketi & Hediye Notu -->
+            <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-xs space-y-4">
+                <label class="flex items-center justify-between gap-3 cursor-pointer">
+                    <span class="flex items-center gap-3">
+                        <input type="checkbox" wire:model.live="isGift" class="w-4 h-4 text-pink-600 border-slate-300 rounded-md focus:ring-pink-500">
+                        <span class="text-sm font-black text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-gift text-pink-500"></i>
+                            Bu sipariş bir hediye (Ücretsiz Hediye Paketi)
+                        </span>
+                    </span>
+                    <span class="text-[11px] font-bold text-pink-600 bg-pink-50 px-2.5 py-0.5 rounded-full">Ücretsiz</span>
+                </label>
+
+                @if($isGift)
+                    <div class="space-y-3 pt-2 border-t border-slate-100">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Hediye Kartı Notunuz (Opsiyonel)</label>
+                            <textarea wire:model="giftNote" rows="2" maxlength="300" placeholder="Örn: İyi ki doğdun! Güzel günlerde kullan..."
+                                      class="w-full rounded-xl border-slate-200 text-xs focus:border-pink-500 focus:ring-pink-500"></textarea>
+                        </div>
+                        <label class="flex items-center gap-2.5 cursor-pointer text-xs text-slate-600 font-semibold">
+                            <input type="checkbox" wire:model.live="hidePricesOnInvoice" class="w-4 h-4 text-pink-600 border-slate-300 rounded focus:ring-pink-500">
+                            <span>PDF faturada ürün fiyatlarını gizle (Fiyatsız Hediye Fişi)</span>
+                        </label>
+                    </div>
+                @endif
+            </div>
+
             <!-- 3. Adım: Mesafeli Satış Sözleşmesi Onayı -->
             <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-xs">
                 <label class="flex items-start gap-3 cursor-pointer">
@@ -259,10 +287,37 @@
                         </span>
                     </div>
 
+                    @if($availablePoints > 0)
+                        <div class="mt-2 p-3 rounded-2xl bg-amber-50/80 border border-amber-200/80 space-y-1.5">
+                            <label class="flex items-center justify-between gap-2 cursor-pointer">
+                                <span class="flex items-center gap-2 text-xs font-extrabold text-amber-900">
+                                    <input type="checkbox" wire:model.live="usePoints" class="rounded border-amber-300 text-amber-600 focus:ring-amber-500">
+                                    <span><i class="fa-solid fa-coins text-amber-500 mr-1"></i>AlSepete Puan Kullan</span>
+                                </span>
+                                <span class="text-[11px] font-black text-amber-700">{{ number_format($availablePoints, 2, ',', '.') }} TL</span>
+                            </label>
+                            <p class="text-[10px] text-amber-700/90 pl-6">Mevcut cüzdan puanınızı bu siparişte anında kullanabilirsiniz.</p>
+                        </div>
+                    @endif
+
+                    @if($pointsDiscount > 0)
+                        <div class="flex justify-between text-amber-700 font-semibold">
+                            <span>AlSepete Puan İndirimi</span>
+                            <span>-{{ number_format($pointsDiscount, 2, ',', '.') }} TL</span>
+                        </div>
+                    @endif
+
                     <div class="flex justify-between text-slate-900 font-black text-base pt-3 border-t border-slate-100">
                         <span>{{ __('Ödenecek Tutar') }}</span>
-                        <span class="text-indigo-600">{{ number_format($cartData['totals']['grand_total'], 2, ',', '.') }} TL</span>
+                        <span class="text-indigo-600">{{ number_format($payableTotal, 2, ',', '.') }} TL</span>
                     </div>
+
+                    @if($estimatedEarnedPoints > 0)
+                        <div class="flex items-center justify-between text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/70 rounded-xl px-3 py-2">
+                            <span><i class="fa-solid fa-gift text-emerald-600 mr-1"></i>Bu siparişten kazanılacak puan</span>
+                            <span>+{{ number_format($estimatedEarnedPoints, 2, ',', '.') }} TL</span>
+                        </div>
+                    @endif
                 </div>
 
                 <!-- Siparişi Tamamla Butonu -->

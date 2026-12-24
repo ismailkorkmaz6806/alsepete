@@ -19,8 +19,11 @@
                 </div>
             </div>
 
-            <!-- Sağ Taraf: Sıralama Dropdown'ı -->
-            <form action="{{ route('stores.show', $seller->slug) }}" method="GET" class="flex items-center gap-2">
+            <!-- Sağ Taraf: Takip Et & Sıralama -->
+            <div class="flex flex-wrap items-center gap-3">
+                <livewire:follow-store-button :seller-id="$seller->id" />
+
+                <form action="{{ route('stores.show', $seller->slug) }}" method="GET" class="flex items-center gap-2">
                 @if(request('q')) <input type="hidden" name="q" value="{{ request('q') }}"> @endif
                 @if(request('category')) <input type="hidden" name="category" value="{{ request('category') }}"> @endif
                 @if(request('brand') || request('marka')) <input type="hidden" name="brand" value="{{ request('brand') ?: request('marka') }}"> @endif
@@ -39,10 +42,53 @@
                     <option value="rating" {{ $sort === 'rating' ? 'selected' : '' }}>{{ __('En Çok Değerlendirilenler') }}</option>
                 </select>
             </form>
+            </div>
         </div>
     </x-slot>
 
-    <div class="py-8 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="py-8 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        <!-- Satıcı Performans Karnesi -->
+        @if(isset($storeStats))
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs flex items-center gap-3.5">
+                    <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center text-base shrink-0">
+                        <i class="fa-solid fa-star"></i>
+                    </div>
+                    <div>
+                        <div class="text-[11px] font-semibold text-slate-400">Mağaza Puanı</div>
+                        <div class="text-lg font-black text-slate-900">{{ $storeStats['avg_rating'] }} <span class="text-xs font-bold text-slate-400">/ 5</span></div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs flex items-center gap-3.5">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-base shrink-0">
+                        <i class="fa-solid fa-truck-fast"></i>
+                    </div>
+                    <div>
+                        <div class="text-[11px] font-semibold text-slate-400">Başarılı Teslimat</div>
+                        <div class="text-lg font-black text-emerald-600">%{{ $storeStats['delivery_rate'] }}</div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs flex items-center gap-3.5">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-base shrink-0">
+                        <i class="fa-solid fa-boxes-stacked"></i>
+                    </div>
+                    <div>
+                        <div class="text-[11px] font-semibold text-slate-400">Aktif Ürün</div>
+                        <div class="text-lg font-black text-slate-900">{{ $storeStats['active_products'] }}</div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs flex items-center gap-3.5">
+                    <div class="w-10 h-10 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center text-base shrink-0">
+                        <i class="fa-solid fa-users"></i>
+                    </div>
+                    <div>
+                        <div class="text-[11px] font-semibold text-slate-400">Takipçi Sayısı</div>
+                        <div class="text-lg font-black text-slate-900">{{ $storeStats['followers_count'] }}</div>
+                    </div>
+                </div>
+            </div>
+        @endif
+
         <div class="flex flex-col lg:flex-row gap-8">
             
             <!-- Sol Filtreleme Menüsü -->

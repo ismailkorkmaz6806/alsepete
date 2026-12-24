@@ -33,6 +33,18 @@
             </div>
         @endif
 
+        @if($subOrder->order?->is_gift)
+            <div class="p-4 bg-pink-50 border border-pink-200 rounded-2xl flex items-start gap-3 text-pink-900 text-xs shadow-xs">
+                <i class="fa-solid fa-gift text-pink-600 text-base mt-0.5"></i>
+                <div>
+                    <div class="font-black">Hediye Paketi Siparişi {{ $subOrder->order->hide_prices_on_invoice ? '(Fiyatsız Hediye Fişi)' : '' }}</div>
+                    @if($subOrder->order->gift_note)
+                        <p class="mt-1 text-pink-800">Hediye Notu: <em>"{{ $subOrder->order->gift_note }}"</em></p>
+                    @endif
+                </div>
+            </div>
+        @endif
+
         @if($errors->any())
             <div class="p-4 bg-rose-50 border border-rose-200 rounded-2xl space-y-1 text-rose-800 text-xs font-bold shadow-xs">
                 @foreach($errors->all() as $error)

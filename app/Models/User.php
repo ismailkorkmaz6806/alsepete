@@ -26,6 +26,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         'phone',
         'password',
         'email_verified_at',
+        'loyalty_points',
     ];
 
     protected $hidden = [
@@ -38,6 +39,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'loyalty_points' => 'decimal:2',
         ];
     }
 
@@ -74,5 +76,20 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     public function questions()
     {
         return $this->hasMany(ProductQuestion::class);
+    }
+
+    public function pointTransactions()
+    {
+        return $this->hasMany(PointTransaction::class)->latest();
+    }
+
+    public function followedSellers()
+    {
+        return $this->belongsToMany(Seller::class, 'seller_followers')->withTimestamps();
+    }
+
+    public function wheelSpins()
+    {
+        return $this->hasMany(WheelSpin::class)->latest();
     }
 }

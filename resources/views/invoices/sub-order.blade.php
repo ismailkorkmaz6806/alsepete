@@ -22,13 +22,24 @@
 </head>
 <body>
     <div class="header">
-        <div class="title">AlSepete - Satıcı Alt Sipariş Faturası</div>
+        <div class="title">
+            {{ $subOrder->order?->hide_prices_on_invoice ? 'AlSepete - Satıcı Hediye Fişi (Fiyatsız)' : 'AlSepete - Satıcı Alt Sipariş Faturası' }}
+        </div>
         <div class="meta">
             Ana Sipariş No: <strong>{{ $subOrder->order?->order_number }}</strong> |
             Alt Sipariş: <strong>#{{ $subOrder->id }}</strong> |
             Tarih: {{ $subOrder->created_at?->format('d.m.Y H:i') }}
         </div>
     </div>
+
+    @if($subOrder->order?->is_gift)
+        <div style="background: #fdf2f8; border: 1px solid #fbcfe8; padding: 10px; margin-bottom: 14px;">
+            <strong>Hediye Paketi Talebi</strong>
+            @if($subOrder->order->gift_note)
+                <br>Hediye Notu: <em>"{{ $subOrder->order->gift_note }}"</em>
+            @endif
+        </div>
+    @endif
 
     <table class="grid">
         <tr>

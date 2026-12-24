@@ -9,6 +9,7 @@ use App\Models\Cart;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Payment;
+use App\Models\PointTransaction;
 use App\Models\ProductVariant;
 use App\Models\SubOrder;
 use App\Models\User;
@@ -38,7 +39,9 @@ class OrderService
         User $user,
         int $addressId,
         array $paymentResult,
-        ?string $idempotencyKey = null
+        ?string $idempotencyKey = null,
+        bool $usePoints = false,
+        array $giftOptions = []
     ): Order {
         // Idempotency kontrolü: Aynı anahtarla daha önce sipariş oluşturulmuş mu?
         if ($idempotencyKey && Cache::has('order_lock_'.$idempotencyKey)) {
@@ -72,7 +75,7 @@ class OrderService
             throw new Exception(__('Sepetinizde ürün bulunmamaktadır.'));
         }
 
-        return DB::transaction(function () use ($user, $userCart, $addressSnapshot, $cartData, $paymentResult, $idempotencyKey) {
+        return DB::transaction(function () use ($user, $userCart, $addressSnapshot, $cartData, $paymentResult, $idempotencyKey, $usePoints, $giftOptions) {
             // 1. Sepetteki tüm varyant ID'lerini topla ve lockForUpdate ile kilitle (Yarış koşulu koruması)
             $variantIds = [];
             foreach ($cartData['groups'] as $group) {
@@ -111,17 +114,56 @@ class OrderService
                 $orderNumber = 'ORD-'.date('Ymd').'-'.strtoupper(Str::random(6));
             }
 
-            // 4. Ana Sipariş (orders) kaydını oluştur
+            // 4. AlSepete Puan kullanımı & kazanımı hesapla
+            $lockedUser = User::whereKey($user->id)->lockForUpdate()->first();
+            $grandTotal = (float) $cartData['totals']['grand_total'];
+            $pointsUsed = 0.00;
+
+            if ($usePoints && $lockedUser && (float) $lockedUser->loyalty_points > 0) {
+                $pointsUsed = round(min((float) $lockedUser->loyalty_points, $grandTotal), 2);
+            }
+
+            $finalTotal = max(0.00, round($grandTotal - $pointsUsed, 2));
+            $pointsEarned = round($finalTotal * 0.02, 2);
+
+            // Ana Sipariş (orders) kaydını oluştur
             $order = Order::create([
                 'user_id' => $user->id,
                 'order_number' => $orderNumber,
                 'address' => $addressSnapshot,
                 'subtotal' => $cartData['totals']['subtotal'],
                 'discount' => $cartData['totals']['discount'],
+                'points_used' => $pointsUsed,
                 'shipping' => $cartData['totals']['total_shipping'],
-                'total' => $cartData['totals']['grand_total'],
+                'total' => $finalTotal,
+                'points_earned' => $pointsEarned,
                 'payment_status' => 'odendi',
+                'is_gift' => (bool) ($giftOptions['is_gift'] ?? false),
+                'gift_note' => ! empty($giftOptions['is_gift']) ? ($giftOptions['gift_note'] ?? null) : null,
+                'hide_prices_on_invoice' => ! empty($giftOptions['is_gift']) && (bool) ($giftOptions['hide_prices_on_invoice'] ?? false),
             ]);
+
+            if ($lockedUser && $pointsUsed > 0) {
+                $lockedUser->decrement('loyalty_points', $pointsUsed);
+                PointTransaction::create([
+                    'user_id' => $lockedUser->id,
+                    'order_id' => $order->id,
+                    'type' => 'spent',
+                    'amount' => $pointsUsed,
+                    'description' => "{$orderNumber} numaralı siparişte AlSepete Puan kullanıldı.",
+                ]);
+            }
+
+            if ($lockedUser && $pointsEarned > 0) {
+                $lockedUser->increment('loyalty_points', $pointsEarned);
+                PointTransaction::create([
+                    'user_id' => $lockedUser->id,
+                    'order_id' => $order->id,
+                    'type' => 'earned',
+                    'amount' => $pointsEarned,
+                    'description' => "{$orderNumber} numaralı siparişten %2 AlSepete Puan kazanıldı.",
+                ]);
+            }
 
             // 5. Her satıcı için bir Alt Sipariş (sub_orders) ve Sipariş Kalemleri (order_items) oluştur
             foreach ($cartData['groups'] as $group) {
@@ -186,7 +228,7 @@ class OrderService
                 'order_id' => $order->id,
                 'provider' => 'iyzico',
                 'transaction_id' => $paymentResult['transaction_id'] ?? ('IYZI-'.Str::random(12)),
-                'amount' => $cartData['totals']['grand_total'],
+                'amount' => $order->total,
                 'status' => 'success',
                 'raw_response' => $paymentResult['raw_response'] ?? [],
             ]);

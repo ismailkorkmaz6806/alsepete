@@ -20,6 +20,8 @@ class MarketplaceCacheService
 
     public const KEY_HOME_BANNERS = 'marketplace:home_banners';
 
+    public const KEY_HOME_FLASH_DEALS = 'marketplace:home_flash_deals';
+
     public static function getCategoryTree(): Collection
     {
         return Cache::remember(self::KEY_CATEGORIES_TREE, self::TTL_SECONDS, function () {
@@ -59,10 +61,36 @@ class MarketplaceCacheService
         });
     }
 
+    public static function getHomeFlashDeals(): Collection
+    {
+        return Cache::remember(self::KEY_HOME_FLASH_DEALS, self::TTL_SECONDS, function () {
+            $discounted = Product::with(['seller', 'category', 'brand', 'variants', 'media'])
+                ->where('status', 'aktif')
+                ->whereHas('variants', fn ($q) => $q->whereNotNull('discount_price')->where('stock', '>', 0))
+                ->orderByDesc('id')
+                ->take(4)
+                ->get();
+
+            if ($discounted->count() < 4) {
+                $fallback = Product::with(['seller', 'category', 'brand', 'variants', 'media'])
+                    ->where('status', 'aktif')
+                    ->whereNotIn('id', $discounted->pluck('id'))
+                    ->orderByDesc('id')
+                    ->take(4 - $discounted->count())
+                    ->get();
+
+                return $discounted->concat($fallback);
+            }
+
+            return $discounted;
+        });
+    }
+
     public static function clearProductCaches(): void
     {
         Cache::forget(self::KEY_HOME_BESTSELLERS);
         Cache::forget(self::KEY_HOME_NEW_ARRIVALS);
+        Cache::forget(self::KEY_HOME_FLASH_DEALS);
     }
 
     public static function clearCategoryCaches(): void

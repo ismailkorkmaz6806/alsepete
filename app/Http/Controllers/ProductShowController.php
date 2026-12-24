@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use App\Services\RecentlyViewedService;
 use Illuminate\View\View;
 
 class ProductShowController extends Controller
@@ -44,6 +45,10 @@ class ProductShowController extends Controller
             $relatedProducts = $relatedProducts->concat($fallback);
         }
 
-        return view('products.show', compact('product', 'relatedProducts'));
+        // Son Gezilen Ürünler oturuma kaydedilir
+        RecentlyViewedService::record($product->id);
+        $recentlyViewed = RecentlyViewedService::getProducts($product->id, 4);
+
+        return view('products.show', compact('product', 'relatedProducts', 'recentlyViewed'));
     }
 }

@@ -57,3 +57,19 @@ test('admin sees admin panel link in account menu', function () {
     $response->assertStatus(200);
     $response->assertSee('Admin Yönetim Paneli');
 });
+
+test('help center page renders with faq and support details', function () {
+    $response = $this->get('/yardim');
+
+    $response->assertStatus(200);
+    $response->assertSee('AlSepete Yardım Merkezi');
+    $response->assertSee('Sıkça Sorulan Sorular');
+    $response->assertSee('destek@alsepete.com');
+});
+
+test('all corporate footer pages render successfully', function () {
+    $this->get('/hakkimizda')->assertStatus(200)->assertSee('AlSepete Hakkında');
+    $this->get('/iletisim')->assertStatus(200)->assertSee('Kariyer & İletişim');
+    $this->get('/gizlilik-politikasi')->assertStatus(200)->assertSee('Gizlilik & Güvenlik Politikası');
+    $this->get('/mesafeli-satis-sozlesmesi')->assertStatus(200)->assertSee('Mesafeli Satış Sözleşmesi');
+});

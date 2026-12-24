@@ -67,6 +67,16 @@ class CheckoutPage extends Component
 
     public ?string $errorMessage = null;
 
+    // AlSepete Puan (Cüzdan) kullanımı
+    public bool $usePoints = false;
+
+    // Hediye Paketi & Fiyatsız Fatura
+    public bool $isGift = false;
+
+    public string $giftNote = '';
+
+    public bool $hidePricesOnInvoice = false;
+
     public function mount(CartService $cartService): void
     {
         if (! Auth::check()) {
@@ -177,7 +187,10 @@ class CheckoutPage extends Component
 
         $userCart = Cart::where('user_id', Auth::id())->first();
         $cartData = $cartService->getCartData($userCart);
-        $totalAmount = $cartData['totals']['grand_total'];
+        $grandTotal = (float) $cartData['totals']['grand_total'];
+        $availablePoints = (float) (Auth::user()->loyalty_points ?? 0);
+        $pointsDiscount = $this->usePoints ? round(min($availablePoints, $grandTotal), 2) : 0.00;
+        $totalAmount = max(0.00, round($grandTotal - $pointsDiscount, 2));
 
         $paymentResult = $iyzico->processPayment([
             'card_holder_name' => $this->cardHolderName,
@@ -213,7 +226,13 @@ class CheckoutPage extends Component
                 Auth::user(),
                 $this->selectedAddressId,
                 $paymentResult,
-                $this->idempotencyKey
+                $this->idempotencyKey,
+                $this->usePoints,
+                [
+                    'is_gift' => $this->isGift,
+                    'gift_note' => $this->giftNote,
+                    'hide_prices_on_invoice' => $this->hidePricesOnInvoice,
+                ]
             );
 
             session()->flash('success', __('Siparişiniz başarıyla alındı! Numara: :num', ['num' => $order->order_number]));
@@ -245,7 +264,13 @@ class CheckoutPage extends Component
                 Auth::user(),
                 $this->selectedAddressId,
                 $verify,
-                $this->idempotencyKey
+                $this->idempotencyKey,
+                $this->usePoints,
+                [
+                    'is_gift' => $this->isGift,
+                    'gift_note' => $this->giftNote,
+                    'hide_prices_on_invoice' => $this->hidePricesOnInvoice,
+                ]
             );
 
             session()->flash('success', __('3D Secure doğrulamasıyla siparişiniz başarıyla alındı! Numara: :num', ['num' => $order->order_number]));
@@ -266,8 +291,23 @@ class CheckoutPage extends Component
         $addresses = $user->addresses()->latest()->get();
         $provinces = $locationService->getProvinces();
 
-        $installmentPlans = $installmentService->getInstallmentPlans($cartData['totals']['grand_total']);
+        $grandTotal = (float) $cartData['totals']['grand_total'];
+        $availablePoints = (float) ($user->loyalty_points ?? 0);
+        $pointsDiscount = $this->usePoints ? round(min($availablePoints, $grandTotal), 2) : 0.00;
+        $payableTotal = max(0.00, round($grandTotal - $pointsDiscount, 2));
+        $estimatedEarnedPoints = round($payableTotal * 0.02, 2);
 
-        return view('livewire.checkout-page', compact('cartData', 'addresses', 'provinces', 'installmentPlans'));
+        $installmentPlans = $installmentService->getInstallmentPlans($payableTotal);
+
+        return view('livewire.checkout-page', compact(
+            'cartData',
+            'addresses',
+            'provinces',
+            'installmentPlans',
+            'availablePoints',
+            'pointsDiscount',
+            'payableTotal',
+            'estimatedEarnedPoints'
+        ));
     }
 }

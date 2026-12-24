@@ -21,13 +21,24 @@
 </head>
 <body>
     <div class="header">
-        <div class="title">AlSepete - E-Arşiv Sipariş Özeti & Fatura</div>
+        <div class="title">
+            {{ $order->hide_prices_on_invoice ? 'AlSepete - Hediye Sipariş Fişi (Fiyatsız)' : 'AlSepete - E-Arşiv Sipariş Özeti & Fatura' }}
+        </div>
         <div class="meta">
             Sipariş No: <strong>{{ $order->order_number }}</strong> |
             Tarih: {{ $order->created_at?->format('d.m.Y H:i') }} |
             Ödeme Durumu: {{ strtoupper($order->payment_status) }}
         </div>
     </div>
+
+    @if($order->is_gift)
+        <div class="box" style="background: #fdf2f8; border-color: #fbcfe8;">
+            <strong>Hediye Siparişi</strong>
+            @if($order->gift_note)
+                <br>Hediye Notu: <em>"{{ $order->gift_note }}"</em>
+            @endif
+        </div>
+    @endif
 
     <div class="box">
         <strong>Müşteri & Teslimat Adresi</strong><br>
@@ -55,32 +66,44 @@
                         <td>{{ $subOrder->seller?->store_name ?? '-' }}</td>
                         <td>{{ $item->product_name }}</td>
                         <td class="right">{{ $item->quantity }}</td>
-                        <td class="right">{{ number_format($item->price, 2, ',', '.') }} TL</td>
-                        <td class="right">{{ number_format($item->price * $item->quantity, 2, ',', '.') }} TL</td>
+                        <td class="right">{{ $order->hide_prices_on_invoice ? '—' : number_format($item->price, 2, ',', '.').' TL' }}</td>
+                        <td class="right">{{ $order->hide_prices_on_invoice ? '—' : number_format($item->price * $item->quantity, 2, ',', '.').' TL' }}</td>
                     </tr>
                 @endforeach
             @endforeach
         </tbody>
     </table>
 
-    <table class="totals">
-        <tr>
-            <td>Ara Toplam</td>
-            <td class="right">{{ number_format($order->subtotal, 2, ',', '.') }} TL</td>
-        </tr>
-        <tr>
-            <td>İndirim</td>
-            <td class="right">-{{ number_format($order->discount, 2, ',', '.') }} TL</td>
-        </tr>
-        <tr>
-            <td>Kargo</td>
-            <td class="right">{{ number_format($order->shipping, 2, ',', '.') }} TL</td>
-        </tr>
-        <tr class="grand">
-            <td>Genel Toplam</td>
-            <td class="right">{{ number_format($order->total, 2, ',', '.') }} TL</td>
-        </tr>
-    </table>
+    @if(! $order->hide_prices_on_invoice)
+        <table class="totals">
+            <tr>
+                <td>Ara Toplam</td>
+                <td class="right">{{ number_format($order->subtotal, 2, ',', '.') }} TL</td>
+            </tr>
+            <tr>
+                <td>İndirim</td>
+                <td class="right">-{{ number_format($order->discount, 2, ',', '.') }} TL</td>
+            </tr>
+            @if((float) $order->points_used > 0)
+                <tr>
+                    <td>AlSepete Puan</td>
+                    <td class="right">-{{ number_format($order->points_used, 2, ',', '.') }} TL</td>
+                </tr>
+            @endif
+            <tr>
+                <td>Kargo</td>
+                <td class="right">{{ number_format($order->shipping, 2, ',', '.') }} TL</td>
+            </tr>
+            <tr class="grand">
+                <td>Genel Toplam</td>
+                <td class="right">{{ number_format($order->total, 2, ',', '.') }} TL</td>
+            </tr>
+        </table>
+    @else
+        <div class="box" style="margin-top: 16px; text-align: center;">
+            Bu belge alıcının talebi üzerine <strong>fiyatsız hediye fişi</strong> olarak düzenlenmiştir.
+        </div>
+    @endif
 
     <div class="footer">
         AlSepete Çok Satıcılı E-Ticaret Pazaryeri Platformu &bull; {{ now()->format('d.m.Y H:i') }}

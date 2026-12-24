@@ -118,6 +118,14 @@
                             <a href="{{ route('orders.index') }}" class="flex items-center gap-2 px-4 py-2 text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 transition-colors font-semibold">
                                 <i class="fa-solid fa-box-open w-4 text-indigo-500"></i> {{ __('Siparişlerim') }}
                             </a>
+                            <a href="{{ route('points.index') }}" class="flex items-center justify-between px-4 py-2 text-slate-700 hover:bg-amber-50 hover:text-amber-700 transition-colors font-semibold">
+                                <span class="flex items-center gap-2">
+                                    <i class="fa-solid fa-coins w-4 text-amber-500"></i> {{ __('AlSepete Puanım') }}
+                                </span>
+                                <span class="px-1.5 py-0.5 text-[10px] font-black rounded-full bg-amber-100 text-amber-800">
+                                    {{ number_format((float) (Auth::user()->loyalty_points ?? 0), 0, ',', '.') }} TL
+                                </span>
+                            </a>
                             <a href="{{ route('notifications.index') }}" class="flex items-center justify-between px-4 py-2 text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 transition-colors">
                                 <span class="flex items-center gap-2">
                                     <i class="fa-solid fa-bell w-4 text-slate-400"></i> {{ __('Bildirimlerim') }}
@@ -306,9 +314,13 @@
                     @endif
                 </div>
 
-                <!-- Sağ Taraf: Yardım & İletişim -->
-                <div class="hidden sm:flex items-center text-xs text-slate-500 font-medium">
-                    <a href="#" class="hover:text-indigo-600 transition-colors flex items-center gap-1.5">
+                <!-- Sağ Taraf: Sipariş Takip & Yardım -->
+                <div class="hidden sm:flex items-center gap-4 text-xs text-slate-500 font-medium">
+                    <a href="{{ route('orders.track') }}" class="hover:text-indigo-600 transition-colors flex items-center gap-1.5">
+                        <i class="fa-solid fa-truck-fast text-slate-400"></i>
+                        <span>{{ __('Sipariş Takip') }}</span>
+                    </a>
+                    <a href="{{ route('help') }}" class="hover:text-indigo-600 transition-colors flex items-center gap-1.5">
                         <i class="fa-solid fa-circle-question text-slate-400"></i>
                         <span>{{ __('Yardım') }}</span>
                     </a>
