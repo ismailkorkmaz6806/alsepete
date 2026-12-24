@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\ProductVariant;
+use App\Models\Review;
 use App\Models\Seller;
+use App\Models\SubOrder;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -111,6 +113,19 @@ class StoreShowController extends Controller
         $brandIds = $seller->products()->where('status', 'aktif')->whereNotNull('brand_id')->distinct()->pluck('brand_id');
         $brands = Brand::whereIn('id', $brandIds)->orderBy('name')->get();
 
-        return view('stores.show', compact('seller', 'products', 'categories', 'brands', 'sort'));
+        // Satıcı Performans Karnesi
+        $totalSubOrders = SubOrder::where('seller_id', $seller->id)->count();
+        $nonCancelledOrders = SubOrder::where('seller_id', $seller->id)->whereNotIn('status', ['iptal', 'iade'])->count();
+        $deliverySuccessRate = $totalSubOrders > 0 ? (int) round(($nonCancelledOrders / $totalSubOrders) * 100) : 99;
+        $avgRating = round((float) Review::whereIn('product_id', $sellerProductIds)->where('is_approved', true)->avg('rating'), 1);
+
+        $storeStats = [
+            'active_products' => $sellerProductIds->count(),
+            'followers_count' => $seller->followers()->count(),
+            'avg_rating' => $avgRating > 0 ? $avgRating : 4.9,
+            'delivery_rate' => $deliverySuccessRate,
+        ];
+
+        return view('stores.show', compact('seller', 'products', 'categories', 'brands', 'sort', 'storeStats'));
     }
 }

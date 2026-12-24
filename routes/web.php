@@ -4,9 +4,12 @@ use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\Admin\SellerManagementController;
 use App\Http\Controllers\CategoryShowController;
+use App\Http\Controllers\CompareController;
 use App\Http\Controllers\InvoiceController;
+use App\Http\Controllers\LoyaltyPointController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\OrderTrackingController;
 use App\Http\Controllers\ProductShowController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReturnController;
@@ -23,8 +26,10 @@ use App\Livewire\AddressManager;
 use App\Livewire\CartPage;
 use App\Livewire\CheckoutPage;
 use App\Livewire\FavoritesPage;
+use App\Livewire\MiniGamesHub;
 use App\Models\ProductQuestion;
 use App\Services\MarketplaceCacheService;
+use App\Services\RecentlyViewedService;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -33,8 +38,10 @@ Route::get('/', function () {
     $bestsellers = MarketplaceCacheService::getHomeBestsellers();
     $newArrivals = MarketplaceCacheService::getHomeNewArrivals();
     $banners = MarketplaceCacheService::getHomeBanners();
+    $flashDeals = MarketplaceCacheService::getHomeFlashDeals();
+    $recentlyViewed = RecentlyViewedService::getProducts(null, 4);
 
-    return view('welcome', compact('categories', 'bestsellers', 'newArrivals', 'banners'));
+    return view('welcome', compact('categories', 'bestsellers', 'newArrivals', 'banners', 'flashDeals', 'recentlyViewed'));
 })->name('home');
 
 // Hafta 3 & Hafta 4 SEO Uyumlu Rotalar
@@ -42,6 +49,22 @@ Route::get('/urun/{slug}', [ProductShowController::class, 'show'])->name('produc
 Route::get('/kategori/{slug}', [CategoryShowController::class, 'show'])->name('categories.show');
 Route::get('/arama', [SearchController::class, 'index'])->name('search');
 Route::get('/magaza/{slug}', [StoreShowController::class, 'show'])->name('stores.show');
+Route::view('/yardim', 'help.index')->name('help');
+Route::view('/hakkimizda', 'pages.about')->name('about');
+Route::view('/iletisim', 'pages.contact')->name('contact');
+Route::view('/gizlilik-politikasi', 'pages.privacy')->name('privacy');
+Route::view('/mesafeli-satis-sozlesmesi', 'pages.distance-sales')->name('distance-sales');
+
+// Ürün Karşılaştırma
+Route::get('/karsilastir', [CompareController::class, 'index'])->name('compare.index');
+Route::delete('/karsilastir/{productId}', [CompareController::class, 'remove'])->name('compare.remove');
+Route::delete('/karsilastir', [CompareController::class, 'clear'])->name('compare.clear');
+
+// Görsel Sipariş & Kargo Takip (Girişsiz sorgulama)
+Route::get('/siparis-takip', [OrderTrackingController::class, 'index'])->name('orders.track');
+
+// Oyun & Ödül Merkezi (Kazı Kazan, Sepete Yakala, Hafıza Kartları)
+Route::get('/oyunlar', MiniGamesHub::class)->name('games.index');
 
 // Hafta 5 & 6: Sepet, Checkout, Favoriler, Adres Defteri ve Siparişler
 Route::get('/sepet', CartPage::class)->name('cart.index');
@@ -49,6 +72,7 @@ Route::get('/sepet', CartPage::class)->name('cart.index');
 Route::middleware('auth')->group(function () {
     Route::get('/checkout', CheckoutPage::class)->name('checkout');
     Route::get('/favorilerim', FavoritesPage::class)->name('favorites.index');
+    Route::get('/hesabim/puanlarim', [LoyaltyPointController::class, 'index'])->name('points.index');
     Route::get('/hesabim/adresler', AddressManager::class)->name('addresses.index');
     Route::get('/hesabim/siparisler', [OrderController::class, 'index'])->name('orders.index');
     Route::get('/hesabim/siparisler/{order_number}', [OrderController::class, 'show'])->name('orders.show');

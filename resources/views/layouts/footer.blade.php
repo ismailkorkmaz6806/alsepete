@@ -11,37 +11,37 @@
                 {{ __('Çok satıcılı, modern ve güvenilir e-ticaret pazaryeri ekosistemi.') }}
             </p>
             <div class="flex space-x-3 text-slate-400 pt-1 text-sm">
-                <a href="#" class="hover:text-indigo-600 transition-colors"><i class="fa-brands fa-facebook"></i></a>
-                <a href="#" class="hover:text-indigo-600 transition-colors"><i class="fa-brands fa-instagram"></i></a>
-                <a href="#" class="hover:text-indigo-600 transition-colors"><i class="fa-brands fa-twitter"></i></a>
-                <a href="#" class="hover:text-indigo-600 transition-colors"><i class="fa-brands fa-linkedin"></i></a>
+                <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="hover:text-indigo-600 transition-colors"><i class="fa-brands fa-facebook"></i></a>
+                <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="hover:text-indigo-600 transition-colors"><i class="fa-brands fa-instagram"></i></a>
+                <a href="https://x.com" target="_blank" rel="noopener noreferrer" aria-label="X" class="hover:text-indigo-600 transition-colors"><i class="fa-brands fa-twitter"></i></a>
+                <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" class="hover:text-indigo-600 transition-colors"><i class="fa-brands fa-linkedin"></i></a>
             </div>
         </div>
 
         <div>
             <h4 class="font-bold text-slate-900 mb-3 text-sm">{{ __('Kurumsal') }}</h4>
             <ul class="space-y-2 text-slate-500">
-                <li><a href="#" class="hover:text-indigo-600 transition-colors">{{ __('Hakkımızda') }}</a></li>
-                <li><a href="#" class="hover:text-indigo-600 transition-colors">{{ __('Kariyer & İletişim') }}</a></li>
-                <li><a href="#" class="hover:text-indigo-600 transition-colors">{{ __('Gizlilik & Güvenlik Politikası') }}</a></li>
-                <li><a href="#" class="hover:text-indigo-600 transition-colors">{{ __('Mesafeli Satış Sözleşmesi') }}</a></li>
+                <li><a href="{{ route('about') }}" class="hover:text-indigo-600 transition-colors">{{ __('Hakkımızda') }}</a></li>
+                <li><a href="{{ route('contact') }}" class="hover:text-indigo-600 transition-colors">{{ __('Kariyer & İletişim') }}</a></li>
+                <li><a href="{{ route('privacy') }}" class="hover:text-indigo-600 transition-colors">{{ __('Gizlilik & Güvenlik Politikası') }}</a></li>
+                <li><a href="{{ route('distance-sales') }}" class="hover:text-indigo-600 transition-colors">{{ __('Mesafeli Satış Sözleşmesi') }}</a></li>
             </ul>
         </div>
 
         <div>
             <h4 class="font-bold text-slate-900 mb-3 text-sm">{{ __('Müşteri Hizmetleri') }}</h4>
             <ul class="space-y-2 text-slate-500">
-                <li><a href="#" class="hover:text-indigo-600 transition-colors">{{ __('Sıkça Sorulan Sorular') }}</a></li>
-                <li><a href="#" class="hover:text-indigo-600 transition-colors">{{ __('Canlı Destek & İletişim') }}</a></li>
-                <li><a href="#" class="hover:text-indigo-600 transition-colors">{{ __('Kolay İade & Değişim') }}</a></li>
-                <li><a href="#" class="hover:text-indigo-600 transition-colors">{{ __('Kargo & Teslimat Takibi') }}</a></li>
+                <li><a href="{{ route('help') }}#sss" class="hover:text-indigo-600 transition-colors">{{ __('Sıkça Sorulan Sorular') }}</a></li>
+                <li><a href="{{ route('help') }}#iletisim" class="hover:text-indigo-600 transition-colors">{{ __('Canlı Destek & İletişim') }}</a></li>
+                <li><a href="{{ route('help') }}#iade" class="hover:text-indigo-600 transition-colors">{{ __('Kolay İade & Değişim') }}</a></li>
+                <li><a href="{{ route('help') }}#kargo" class="hover:text-indigo-600 transition-colors">{{ __('Kargo & Teslimat Takibi') }}</a></li>
             </ul>
         </div>
 
         <div>
             <h4 class="font-bold text-slate-900 mb-3 text-sm">{{ __('Satıcı Ekosistemi') }}</h4>
             <p class="mb-3 text-slate-500 leading-relaxed text-xs">{{ __("AlSepete'de mağazanızı açın, yüz binlerce müşteriye hemen ulaşın.") }}</p>
-            <a href="{{ url('/satici') }}" class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-4 py-2 rounded-xl text-xs transition-colors shadow-sm">
+            <a href="{{ route('seller.apply') }}" class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-4 py-2 rounded-xl text-xs transition-colors shadow-sm">
                 <i class="fa-solid fa-store text-xs"></i>
                 <span>{{ __('Satıcı Başvurusu Yap') }}</span>
             </a>
@@ -61,3 +61,9 @@
 
 <!-- AlSepete Akıllı Alışveriş Asistanı (Livewire Widget) -->
 <livewire:ai-shopping-assistant />
+
+<!-- Yüzen Ürün Karşılaştırma Çubuğu -->
+<livewire:compare-bar />
+
+<!-- Günlük Şans Çarkı Modalı -->
+<livewire:lucky-wheel />
