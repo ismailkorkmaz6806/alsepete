@@ -1,5 +1,5 @@
-// AlSepete - E-Ticaret Pazaryeri ER Diyagramı (dbdiagram.io)
-// dbdiagram.io sitesine doğrudan yapıştırarak görsel diyagramı oluşturabilirsiniz.
+// AlSepete - Çok Satıcılı E-Ticaret Pazaryeri ER Diyagramı (Final v1.1 - dbdiagram.io)
+// Bu kodu https://dbdiagram.io adresine yapıştırarak güncel şemayı görselleştirebilirsiniz.
 
 Table users {
   id bigint [pk, increment]
@@ -8,7 +8,21 @@ Table users {
   phone varchar
   email_verified_at timestamp
   password varchar
+  loyalty_points decimal(10,2) [default: 0.00]
   remember_token varchar
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table personal_access_tokens {
+  id bigint [pk, increment]
+  tokenable_type varchar
+  tokenable_id bigint [ref: > users.id]
+  name varchar
+  token varchar [unique]
+  abilities text
+  last_used_at timestamp
+  expires_at timestamp
   created_at timestamp
   updated_at timestamp
 }
@@ -34,6 +48,14 @@ Table sellers {
   iban varchar
   status varchar // beklemede, onayli, reddedildi
   commission_rate decimal(5,2)
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table seller_followers {
+  id bigint [pk, increment]
+  user_id bigint [ref: > users.id]
+  seller_id bigint [ref: > sellers.id]
   created_at timestamp
   updated_at timestamp
 }
@@ -65,6 +87,8 @@ Table products {
   brand_id bigint [ref: > brands.id]
   name varchar
   slug varchar [unique]
+  image_url varchar
+  gallery json
   description text
   status varchar // taslak, onay_bekliyor, aktif, pasif
   created_at timestamp
@@ -79,7 +103,20 @@ Table product_variants {
   size varchar
   price decimal(10,2) // Kural 1: Daima decimal
   discount_price decimal(10,2)
-  stock integer // Kural 3: Stok burada tutulur
+  stock integer // Kural 3: Stok burada tutulur (lockForUpdate)
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table product_questions {
+  id bigint [pk, increment]
+  product_id bigint [ref: > products.id]
+  user_id bigint [ref: > users.id]
+  seller_id bigint [ref: > sellers.id]
+  question text
+  answer text
+  answered_at timestamp
+  is_approved boolean
   created_at timestamp
   updated_at timestamp
 }
@@ -146,12 +183,17 @@ Table orders {
   id bigint [pk, increment]
   user_id bigint [ref: > users.id]
   order_number varchar [unique]
-  address json // Kural 2: Siparis anindaki adres kopyasi
+  address json // Kural 2: Siparis anindaki adres snapshot
   subtotal decimal(10,2)
   discount decimal(10,2)
+  points_used decimal(10,2) [default: 0.00]
   shipping decimal(10,2)
   total decimal(10,2)
+  points_earned decimal(10,2) [default: 0.00]
   payment_status varchar // beklemede, odendi, basarisiz, iptal
+  is_gift boolean [default: false]
+  gift_note text
+  hide_prices_on_invoice boolean [default: false]
   created_at timestamp
   updated_at timestamp
 }
@@ -163,6 +205,7 @@ Table sub_orders {
   status varchar // onay_bekliyor, hazirlaniyor, kargoya_verildi, teslim_edildi, iptal, iade
   cargo_company varchar
   tracking_number varchar
+  delivered_at timestamp
   commission_amount decimal(10,2)
   created_at timestamp
   updated_at timestamp
@@ -172,8 +215,8 @@ Table order_items {
   id bigint [pk, increment]
   sub_order_id bigint [ref: > sub_orders.id]
   variant_id bigint [ref: > product_variants.id]
-  product_name varchar // Kural 2: Siparis anindaki urun adi
-  price decimal(10,2) // Kural 1 & 2: Siparis anindaki birim fiyat
+  product_name varchar // Kural 2: Siparis anindaki urun adi snapshot
+  price decimal(10,2) // Kural 1 & 2: Siparis anindaki birim fiyat snapshot
   quantity integer
   created_at timestamp
   updated_at timestamp
@@ -221,6 +264,54 @@ Table seller_payouts {
   commission decimal(10,2)
   net decimal(10,2)
   paid_at timestamp
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table point_transactions {
+  id bigint [pk, increment]
+  user_id bigint [ref: > users.id]
+  order_id bigint [ref: > orders.id]
+  type varchar // earned, spent
+  amount decimal(10,2)
+  description varchar
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table wheel_spins {
+  id bigint [pk, increment]
+  user_id bigint [ref: > users.id]
+  prize_label varchar
+  prize_type varchar // coupon, points
+  coupon_code varchar
+  points_amount decimal(10,2)
+  spun_date date
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table mini_game_plays {
+  id bigint [pk, increment]
+  user_id bigint [ref: > users.id]
+  game_key varchar // scratch, catch, memory
+  score integer
+  prize_label varchar
+  prize_type varchar // coupon, points
+  coupon_code varchar
+  points_amount decimal(10,2)
+  played_date date
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table notifications {
+  id uuid [pk]
+  type varchar
+  notifiable_type varchar
+  notifiable_id bigint [ref: > users.id]
+  data text
+  read_at timestamp
   created_at timestamp
   updated_at timestamp
 }
